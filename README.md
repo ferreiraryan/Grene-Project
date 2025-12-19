@@ -1,48 +1,80 @@
-# 🌱 Grene API — Smart Plant Care Platform
+# 🌱 Grene — Plataforma Full Stack de Monitoramento Inteligente de Plantas
 
 ![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python)
-![Django](https://img.shields.io/badge/Django-REST%20Framework-darkgreen?logo=django)
+![Django](https://img.shields.io/badge/Django-Full%20Stack-darkgreen?logo=django)
+![Tailwind](https://img.shields.io/badge/TailwindCSS-UI%20Moderna-38bdf8?logo=tailwindcss)
 ![Docker](https://img.shields.io/badge/Docker-Ready-blue?logo=docker)
 ![IoT](https://img.shields.io/badge/IoT-ESP32-orange)
-![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-success)
 
-A **Grene API** é o backend central da plataforma **Grene**, responsável por integrar **dispositivos IoT (ESP32)**, **aplicações cliente** e um **backend Django robusto e escalável**.
+O **Grene** é uma **plataforma full stack** para **monitoramento e cuidado inteligente de plantas**, unindo **frontend moderno**, **backend robusto** e **integração com dispositivos IoT (ESP32)**.
 
-O projeto simula um cenário real de produto, com foco em **boas práticas de backend**, **segurança**, **organização de domínio** e **preparação para produção com Docker**.
+O projeto oferece uma **interface visual bonita e funcional**, construída com **Django Templates + Tailwind CSS**, além de uma **API REST segura** para comunicação entre sensores, usuários e banco de dados.
 
 ---
 
 ## 🎯 Visão para Recrutadores
 
-Este projeto demonstra minha capacidade de construir um **backend completo do zero**, indo além de CRUDs simples, integrando:
+O Grene demonstra domínio **full stack**, cobrindo todo o ciclo de uma aplicação real:
 
-- APIs REST seguras  
-- Comunicação com dispositivos IoT  
-- Autenticação moderna (JWT + API Key)  
-- Dockerização e ambiente replicável  
-- Scripts de seed e automação de dados  
+- UI moderna e responsiva com Tailwind  
+- Backend em Django REST  
+- Integração com hardware (IoT)  
+- Autenticação segura  
+- Dockerização e automação de dados  
 
-O Grene foi pensado como um **produto real**, não apenas um projeto acadêmico.
+Não é apenas uma API — é um **produto completo**, pronto para evolução.
+
+---
+
+## 🖥️ Frontend (Django + Tailwind)
+
+O frontend do Grene é parte essencial do projeto e foi desenvolvido com foco em **experiência do usuário**.
+
+### Destaques do Frontend
+
+- Interface moderna com **Tailwind CSS**
+- Catálogo visual de plantas (diversas espécies)
+- Visualização clara de vasos e dados
+- Tema base reutilizável
+- Layout responsivo
+
+Apps relacionados ao frontend:
+- `plantCatalogue` — catálogo visual de plantas  
+- `landing` — página institucional  
+- `theme` — componentes e estilos compartilhados  
+
+---
+
+## 🔧 Backend & API
+
+O backend é responsável por toda a **regra de negócio** e **integração de dados**.
+
+- Autenticação de usuários (JWT)
+- Autenticação de dispositivos IoT (API Key)
+- Gestão de vasos, plantas e grupos
+- Histórico e última leitura de sensores
+- Estatísticas por usuário
+- Painel administrativo Django
 
 ---
 
 ## 📁 Estrutura do Projeto
 
-```
+```text
 Grene/
 ├── Grene/               # Configurações principais do Django
-├── api/                 # Endpoints centrais e integração IoT
+├── api/                 # API REST e integração IoT
 ├── customer/            # Usuários, autenticação e perfis
-├── plantCatalogue/      # Catálogo de plantas
-├── landing/             # Landing page institucional
-├── theme/               # Tema base e UI compartilhada
+├── plantCatalogue/      # Frontend: catálogo de plantas
+├── landing/             # Frontend: landing page
+├── theme/               # Frontend: tema e componentes
 ├── base_static/         # Assets base
 ├── static/              # Arquivos estáticos
 │
-├── docker-compose.yml   # Orquestração com Docker
+├── docker-compose.yml   # Docker Compose
 ├── Dockerfile           # Build da aplicação
 ├── .env                 # Variáveis de ambiente
-├── manage.py            # CLI do Django
+├── manage.py            # CLI Django
 ├── requirements.txt     # Dependências
 ├── codigo_arduino.c     # Código do ESP32
 └── README.md
@@ -52,28 +84,10 @@ Grene/
 
 ## 🔐 Autenticação & Segurança
 
-- JWT para usuários  
-- API Key exclusiva para dispositivos IoT  
-- Separação clara entre:
-  - rotas públicas
-  - rotas autenticadas
-  - rotas exclusivas de IoT
+- JWT para usuários
+- API Key exclusiva para dispositivos IoT
+- Rotas separadas por nível de acesso
 - Tratamento consistente de erros HTTP
-
----
-
-## 🌿 Funcionalidades Principais
-
-- CRUD de vasos (pots)
-- Histórico e última leitura de sensores
-- Catálogo público de plantas
-- Sistema de favoritos
-- Grupos de vasos
-- Estatísticas por usuário
-- Painel administrativo Django
-- Integração com ESP32 via API Key
-
-✔ **20 funcionalidades implementadas**
 
 ---
 
@@ -83,23 +97,14 @@ Grene/
 - Docker
 - Docker Compose
 
-### Configuração inicial
+### Subir o ambiente
 
-Crie um arquivo `.env` na raiz do projeto:
-
-```
-DEBUG=True
-SECRET_KEY=your-secret-key
-```
-
-### Subir os containers
-
-```
+```bash
 docker compose up --build
 ```
 
-A aplicação estará disponível em:
-
+Acesse:
+- App Web: http://localhost:8000/
 - API: http://localhost:8000/api/
 - Admin: http://localhost:8000/admin/
 
@@ -107,9 +112,7 @@ A aplicação estará disponível em:
 
 ## 👤 Criação do Superusuário (Obrigatório)
 
-Após subir os containers, crie um superusuário:
-
-```
+```bash
 docker compose exec web python manage.py createsuperuser
 ```
 
@@ -117,15 +120,13 @@ docker compose exec web python manage.py createsuperuser
 
 ## 🌱 Popular Dados Iniciais
 
-### Popular catálogo de plantas
-
-```
+### Catálogo de plantas
+```bash
 docker compose exec web python manage.py populate_plants
 ```
 
-### Criar dados de demonstração
-
-```
+### Dados de demonstração
+```bash
 docker compose exec web python manage.py seed_demo
 ```
 
@@ -138,22 +139,20 @@ docker compose exec web python manage.py seed_demo
 - Factory Method
 - Observer
 
-Esses padrões garantem um código organizado, manutenível e escalável.
-
 ---
 
 ## 🔮 Roadmap
 
-- Dashboard com gráficos em tempo real
-- WebSockets
-- Integração com MQTT
-- CI/CD e deploy automatizado
-- Aplicação mobile
+- Dashboard visual com gráficos
+- Atualizações em tempo real
+- MQTT para IoT
+- App mobile dedicado
+- Deploy com CI/CD
 
 ---
 
 ## 💼 Considerações Finais
 
-O **Grene API** demonstra domínio prático em backend moderno, Django REST Framework, integração IoT e Dockerização.
+O **Grene** é um projeto **full stack real**, combinando frontend moderno, backend sólido e integração com hardware.
 
-Um projeto pensado para **uso real**, com visão de produto e qualidade técnica.
+Ideal para demonstrar habilidades **Full Stack + IoT** em um único projeto.
