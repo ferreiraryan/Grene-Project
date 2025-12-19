@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .stem { stroke:#15803D; stroke-width:3; stroke-linecap:round; }
+    .petal { fill:#EC4899; transform-origin:center; animation: bloom 3s ease-in-out infinite; }
+    .center { fill:#FACC15; }
+    @keyframes bloom { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+  </style>
+  <line x1="32" y1="60" x2="32" y2="32" class="stem"/>
+  <circle cx="32" cy="24" r="4" class="center"/>
+  <circle cx="32" cy="24" r="8" class="petal" opacity="0.6"/>
+</svg>
+

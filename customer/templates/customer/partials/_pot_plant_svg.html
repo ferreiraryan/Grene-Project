@@ -1,0 +1,97 @@
+{% load inline_svg %}
+
+{# Removemos o bloco 'with'. Aplicamos o default direto onde a variável é usada. #}
+
+<div class="relative flex flex-col items-center">
+
+  <div class="flex flex-col items-center justify-center">
+    <div
+      class="plant-container {{ plant_size|default:'w-42 h-64' }} transition-all duration-700 flex items-end justify-center [&>svg]:w-full [&>svg]:h-full">
+
+      {% inline_svg 'img/plants/'|add:pot.plant.plant_type|lower|add:'_detailed.svg' %}
+
+    </div>
+  </div>
+
+  <div
+    class="relative {{ pot_width|default:'w-24' }} {{ pot_height|default:'h-16' }} bg-grene-dark rounded-b-2xl mt-[-4px] shadow-inner border-t-4 border-grene-accent z-10">
+  </div>
+
+  <div class="{{ shadow_width|default:'w-32' }} h-3 bg-grene-accent rounded-full opacity-60 mt-1"></div>
+
+</div>
+
+{# O CSS continua igual #}
+<style>
+  /* ---------- ESTADOS VISUAIS DA PLANTA ---------- */
+
+  /* Estado base: saudável */
+  svg[id^="plant-svg"].healthy .leaf-primary,
+  svg[id^="plant-svg"].healthy .leaf-secondary {
+    fill: #16a34a;
+    /* verde vivo */
+  }
+
+  svg[id^="plant-svg"].healthy .stem {
+    fill: #15803d;
+  }
+
+  svg[id^="plant-svg"].healthy .soil {
+    fill: #854d0e;
+  }
+
+  svg[id^="plant-svg"].healthy .pot {
+    fill: #065f46;
+  }
+
+  /* Estresse por temperatura */
+  svg[id^="plant-svg"].heat_stress .leaf-primary,
+  svg[id^="plant-svg"].heat_stress .leaf-secondary {
+    fill: #f97316;
+    /* laranja */
+  }
+
+  svg[id^="plant-svg"].heat_stress .stem {
+    fill: #ea580c;
+  }
+
+  /* Problema de solo */
+  svg[id^="plant-svg"].soil_issue .leaf-primary,
+  svg[id^="plant-svg"].soil_issue .leaf-secondary {
+    fill: #22c55e;
+  }
+
+  svg[id^="plant-svg"].soil_issue .soil {
+    fill: #b91c1c;
+    /* vermelho escuro */
+  }
+
+  /* Ar seco */
+  svg[id^="plant-svg"].air_dry .leaf-primary,
+  svg[id^="plant-svg"].air_dry .leaf-secondary {
+    fill: #a3e635;
+    /* verde amarelado */
+  }
+
+  svg[id^="plant-svg"].air_dry .stem {
+    fill: #65a30d;
+  }
+
+  /* Luz inadequada */
+  svg[id^="plant-svg"].light_stress .leaf-primary,
+  svg[id^="plant-svg"].light_stress .leaf-secondary {
+    fill: #facc15;
+    /* amarelo */
+  }
+
+  /* pH desbalanceado */
+  svg[id^="plant-svg"].ph_unbalanced .leaf-primary,
+  svg[id^="plant-svg"].ph_unbalanced .leaf-secondary {
+    fill: #22c55e;
+  }
+
+  svg[id^="plant-svg"].ph_unbalanced .soil {
+    fill: #7e22ce;
+    /* roxo */
+  }
+</style>

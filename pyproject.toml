@@ -1,0 +1,17 @@
+# pyproject.toml
+
+[tool.ruff]
+line-length = 99
+select = ["E", "F", "W", "I", "UP", "C4"]
+ignore = ["E501"] 
+
+[tool.ruff.format]
+quote-style = "double"
+
+
+[tool.pyright]
+# Análise de tipos
+plugins = ["pyright_django_plugin"]
+reportMissingImports = true
+reportUnusedVariable = "warning"
+

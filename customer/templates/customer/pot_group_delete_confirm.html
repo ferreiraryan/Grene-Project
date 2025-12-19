@@ -1,0 +1,24 @@
+{% extends "customer/base.html" %}
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="max-w-2xl mx-auto px-4 py-8 space-y-4">
+  <h1 class="text-xl font-lora text-red-600">Excluir grupo</h1>
+  <p class="text-sm text-gray-700">
+    Tem certeza que deseja excluir o grupo <strong>{{ group.name }}</strong>?<br>
+    Os vasos continuarão existindo, apenas sairão deste grupo.
+  </p>
+
+  <form method="post" class="flex gap-3 mt-4">
+    {% csrf_token %}
+    <button type="submit"
+      class="px-5 py-2 rounded-lg text-sm font-semibold bg-red-500 text-white hover:bg-red-600 transition">
+      Excluir
+    </button>
+    <a href="{% url 'customer:pot_groups_list' %}"
+      class="px-5 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition">
+      Cancelar
+    </a>
+  </form>
+</main>
+{% endblock content %}

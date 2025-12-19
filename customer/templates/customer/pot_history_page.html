@@ -1,0 +1,318 @@
+{% extends "customer/base.html" %}
+{% load static %}
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="min-h-[calc(100vh-96px)] bg-[#eaf4e6] pb-16">
+  <div class="max-w-6xl mx-auto px-4 lg:px-6 py-10 space-y-10">
+
+    <!-- Cabeçalho -->
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-xs uppercase tracking-[0.2em] text-gray-500">Histórico de leituras</p>
+        <h1 class="text-3xl md:text-4xl font-lora text-grene-dark">
+          {{ pot.name }}
+        </h1>
+        <p class="text-sm text-gray-600 italic">
+          {{ pot.plant.name }}
+        </p>
+      </div>
+
+      <a href="{% url 'customer:pot_detail' pot.slug %}"
+         class="inline-flex items-center gap-2 text-sm font-semibold text-grene-accent hover:text-grene-dark">
+        ← Voltar para o vaso
+      </a>
+    </section>
+
+    <!-- Filtros de período + resumo -->
+    <section class="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <!-- Filtros -->
+      <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4 space-y-4">
+        <h2 class="text-sm font-semibold text-gray-700">Período</h2>
+        <div class="flex flex-wrap gap-2">
+          {% for value,label in range_options %}
+            <button
+              type="button"
+              data-range="{{ value }}"
+              class="range-btn px-3 py-1.5 rounded-full text-xs font-semibold border
+                     {% if current_range == value %}
+                       bg-grene-accent text-white border-grene-accent
+                     {% else %}
+                       bg-white text-gray-600 border-gray-200 hover:border-grene-accent hover:text-grene-dark
+                     {% endif %}">
+              {{ label }}
+            </button>
+          {% endfor %}
+        </div>
+        <p id="history-status" class="text-[11px] text-gray-500 mt-2">
+          {% if summary.count %}
+            {{ summary.count }} leituras no período selecionado.
+          {% else %}
+            Nenhuma leitura no período selecionado.
+          {% endif %}
+        </p>
+      </div>
+
+      <!-- Resumo -->
+      <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4">
+        <h2 class="text-sm font-semibold text-gray-700 mb-3">Resumo rápido</h2>
+
+        {% if summary.count %}
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          <div class="bg-grene-light/60 rounded-xl p-3 flex flex-col gap-1">
+            <span class="uppercase tracking-[0.16em] text-[10px] text-gray-500">Temperatura</span>
+            <span class="text-base font-semibold text-grene-dark">{{ summary.temperature.avg }}°C</span>
+            <span class="text-[10px] text-gray-500">
+              {{ summary.temperature.min }}°C – {{ summary.temperature.max }}°C
+            </span>
+          </div>
+
+          <div class="bg-grene-light/60 rounded-xl p-3 flex flex-col gap-1">
+            <span class="uppercase tracking-[0.16em] text-[10px] text-gray-500">Umidade do ar</span>
+            <span class="text-base font-semibold text-grene-dark">
+              {% if summary.humidity.avg %}{{ summary.humidity.avg }}%{% else %}--{% endif %}
+            </span>
+            <span class="text-[10px] text-gray-500">
+              {% if summary.humidity.min %}
+                {{ summary.humidity.min }}% – {{ summary.humidity.max }}%
+              {% else %}
+                Sem dados suficientes
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="bg-grene-light/60 rounded-xl p-3 flex flex-col gap-1">
+            <span class="uppercase tracking-[0.16em] text-[10px] text-gray-500">Umidade do solo</span>
+            <span class="text-base font-semibold text-grene-dark">
+              {% if summary.soil_moisture.avg %}{{ summary.soil_moisture.avg }}%{% else %}--{% endif %}
+            </span>
+            <span class="text-[10px] text-gray-500">
+              {% if summary.soil_moisture.min %}
+                {{ summary.soil_moisture.min }}% – {{ summary.soil_moisture.max }}%
+              {% else %}
+                Sem dados suficientes
+              {% endif %}
+            </span>
+          </div>
+
+          <div class="bg-grene-light/60 rounded-xl p-3 flex flex-col gap-1">
+            <span class="uppercase tracking-[0.16em] text-[10px] text-gray-500">Luz</span>
+            <span class="text-base font-semibold text-grene-dark">
+              {% if summary.light.avg %}{{ summary.light.avg|floatformat:0 }} lx{% else %}--{% endif %}
+            </span>
+            <span class="text-[10px] text-gray-500">
+              {% if summary.light.min %}
+                {{ summary.light.min|floatformat:0 }} – {{ summary.light.max|floatformat:0 }} lx
+              {% else %}
+                Sem dados suficientes
+              {% endif %}
+            </span>
+          </div>
+        </div>
+        {% else %}
+          <p class="text-xs text-gray-500">
+            Quando o sensor enviar dados, um resumo aparecerá aqui.
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="space-y-6">
+      <div id="history-empty" class="{% if summary.count %}hidden{% endif %} text-center text-sm text-gray-500 py-10">
+        Nenhuma leitura disponível para esse período.
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4 h-64">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Temperatura</h3>
+          <div class="w-full h-full">
+            <canvas id="temperature-chart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4 h-64">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Umidade do ar</h3>
+          <div class="w-full h-full">
+            <canvas id="humidity-chart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4 h-64">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Umidade do solo</h3>
+          <div class="w-full h-full">
+            <canvas id="soil-chart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-grene-light/60 p-4 h-64">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Luz</h3>
+          <div class="w-full h-full">
+            <canvas id="light-chart" class="w-full h-full"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<style>
+  /* trava o canvas pra seguir o card e não crescer infinito */
+  #temperature-chart,
+  #humidity-chart,
+  #soil-chart,
+  #light-chart {
+    width: 100% !important;
+    height: 100% !important;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const HISTORY_URL_BASE = "{% url 'customer:pot_history_api' pot.slug %}";
+    const historyStatus = document.getElementById("history-status");
+    const historyEmpty = document.getElementById("history-empty");
+    const rangeButtons = document.querySelectorAll(".range-btn");
+
+    const charts = {};
+
+    function buildChart(canvasId, labels, data, label, color) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+
+      if (charts[canvasId]) {
+        charts[canvasId].destroy();
+      }
+
+      charts[canvasId] = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label,
+            data,
+            fill: false,
+            borderColor: color,
+            backgroundColor: color,
+            tension: 0.25,
+            pointRadius: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { autoSkip: true, maxTicksLimit: 6 } },
+            y: { beginAtZero: false },
+          },
+        },
+      });
+    }
+
+    function formatLabel(timestamp) {
+      const date = new Date(timestamp);
+      return date.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    async function loadHistory(rangeValue) {
+      const url = `${HISTORY_URL_BASE}?range=${encodeURIComponent(rangeValue)}`;
+
+      try {
+        if (historyStatus) {
+          historyStatus.textContent = "Carregando histórico...";
+        }
+
+        const response = await fetch(url, { credentials: "include" });
+        if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
+
+        const payload = await response.json();
+        const history = payload.history || [];
+
+        if (!history.length) {
+          if (historyEmpty) historyEmpty.classList.remove("hidden");
+          if (historyStatus) historyStatus.textContent = "Sem leituras recentes para esse período.";
+
+          ["temperature-chart","humidity-chart","soil-chart","light-chart"].forEach(id => {
+            if (charts[id]) {
+              charts[id].destroy();
+              charts[id] = null;
+            }
+          });
+          return;
+        }
+
+        if (historyEmpty) historyEmpty.classList.add("hidden");
+
+        const labels = history.map(item => formatLabel(item.timestamp));
+
+        buildChart(
+          "temperature-chart",
+          labels,
+          history.map(item => item.temperature ?? null),
+          "Temperatura",
+          "#f97316"
+        );
+        buildChart(
+          "humidity-chart",
+          labels,
+          history.map(item => item.humidity ?? null),
+          "Umidade do ar",
+          "#0ea5e9"
+        );
+        buildChart(
+          "soil-chart",
+          labels,
+          history.map(item => item.soil_moisture ?? null),
+          "Umidade do solo",
+          "#16a34a"
+        );
+        buildChart(
+          "light-chart",
+          labels,
+          history.map(item => item.light ?? null),
+          "Luz",
+          "#eab308"
+        );
+
+        if (historyStatus) {
+          historyStatus.textContent = `Última leitura: ${labels.at(-1)}`;
+        }
+      } catch (err) {
+        console.warn("Erro ao carregar histórico:", err);
+        if (historyStatus) {
+          historyStatus.textContent = "Não foi possível carregar o histórico.";
+        }
+      }
+    }
+
+    // clique nos botões de range
+    rangeButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const value = btn.dataset.range;
+
+        rangeButtons.forEach(b => {
+          b.classList.remove("bg-grene-accent","text-white","border-grene-accent");
+          b.classList.add("bg-white","text-gray-600","border-gray-200");
+        });
+
+        btn.classList.remove("bg-white","text-gray-600","border-gray-200");
+        btn.classList.add("bg-grene-accent","text-white","border-grene-accent");
+
+        loadHistory(value);
+      });
+    });
+
+    // carrega inicialmente com o range atual vindo do backend
+    loadHistory("{{ current_range }}");
+  });
+</script>
+
+{% endblock content %}

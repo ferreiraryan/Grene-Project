@@ -1,0 +1,89 @@
+{% extends "customer/base.html" %}
+{% block content %}
+<section
+  class="flex flex-col items-center justify-center min-h-[calc(100vh-96px)] bg-gradient-to-b from-grene-light to-grene-primary text-center p-6">
+  <h2 class="text-3xl font-lora text-grene-dark mb-6">🔗 Configurar seu vaso Grene</h2>
+
+  <div class="max-w-md w-full bg-white p-6 rounded-lg shadow-lg">
+    <p class="mb-4 text-gray-600">Conecte-se ao vaso via Bluetooth para configurar sua rede Wi-Fi.</p>
+
+    <label class="block text-left font-semibold text-grene-dark mb-2">SSID da Wi-Fi:</label>
+    <input id="ssid" class="w-full mb-4 p-2 border border-gray-300 rounded-md" placeholder="Nome da rede Wi-Fi">
+
+    <label class="block text-left font-semibold text-grene-dark mb-2">Senha da Wi-Fi:</label>
+    <input id="password" type="password" class="w-full mb-4 p-2 border border-gray-300 rounded-md" placeholder="Senha">
+
+    <button id="btn-connect-pot"
+      class="w-full bg-grene-accent hover:bg-grene-dark text-white py-2 rounded-md font-semibold transition-all">
+      🌿 Conectar vaso via Bluetooth
+    </button>
+
+    <p id="status" class="mt-4 text-gray-700 font-medium">Aguardando...</p>
+  </div>
+
+  <footer class="mt-8 text-sm text-gray-500">
+    <a href="{% url 'customer:index' %}" class="text-grene-accent hover:underline">← Voltar</a>
+  </footer>
+</section>
+
+<script>
+  document.getElementById("btn-connect-pot").addEventListener("click", async () => {
+    try {
+      console.log("🔍 Procurando vaso via BLE...");
+
+      // 🚨 aceita QUALQUER dispositivo BLE (sem filtro)
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [
+          "12345678-1234-1234-1234-1234567890ab", // serviço do vaso
+          // "180A" // serviço genérico de info (fallback)
+        ]
+      });
+
+      console.log("✅ Dispositivo encontrado:", device.name || "(sem nome)");
+      const server = await device.gatt.connect();
+      console.log("🔗 Conectado ao GATT Server");
+
+      // tenta acessar o serviço do vaso (ou o 180A genérico)
+      let service;
+      try {
+        service = await server.getPrimaryService("12345678-1234-1234-1234-1234567890ab");
+      } catch (e) {
+        console.warn("⚠️ Serviço personalizado não encontrado, usando 180A...");
+        service = await server.getPrimaryService("180A");
+      }
+
+      console.log("📡 Serviço ativo:", service.uuid);
+
+      // Tenta pegar characteristics
+      let ssidChar, passChar;
+      try {
+        ssidChar = await service.getCharacteristic("abcd1234-0000-0000-0000-000000000001");
+        passChar = await service.getCharacteristic("abcd1234-0000-0000-0000-000000000002");
+      } catch (e) {
+        console.warn("⚠️ Características personalizadas não encontradas, tentando genéricas...");
+        const chars = await service.getCharacteristics();
+        ssidChar = chars[0];
+        passChar = chars[1];
+      }
+
+      // pede dados de Wi-Fi
+      const ssid = prompt("🌐 Digite o nome da rede Wi-Fi:");
+      const password = prompt("🔑 Digite a senha da rede:");
+
+      if (!ssid || !password) {
+        alert("❌ Dados inválidos. Operação cancelada.");
+        return;
+      }
+
+      // envia para o ESP32
+      await ssidChar.writeValue(new TextEncoder().encode(ssid));
+      await passChar.writeValue(new TextEncoder().encode(password));
+
+      alert("✅ Dados enviados! O vaso vai tentar conectar ao Wi-Fi agora.");
+    } catch (err) {
+      console.error("❌ Erro BLE:", err);
+      alert("Erro ao conectar via Bluetooth: " + err.message);
+    }
+  });
+</script>{% endblock %}

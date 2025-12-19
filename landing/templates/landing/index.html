@@ -1,0 +1,199 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grene — Facilitando o cultivo</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Quicksand', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            bgSoft: '#EBEFE9', // A cor de fundo exata do seu dashboard
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-[#EBEFE9] text-slate-800 font-sans antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-[#EBEFE9]/90 backdrop-blur-sm border-b border-emerald-900/5">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      
+      <a href="#top" class="flex items-center gap-3 group">
+        <img src="{% static '/global/img/Logo.png' %}" alt="Logo da Grene" class="h-10 w-auto transition-transform group-hover:scale-105">
+        <span class="sr-only">Grene</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-500">
+        <a href="#about-us" class="hover:text-emerald-700 transition-colors">QUEM SOMOS</a>
+        <a href="#contact" class="hover:text-emerald-700 transition-colors">CONTATO</a>
+        <a href="/customer/" class="bg-emerald-600 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-2xl shadow-lg shadow-emerald-200 transition-all hover:-translate-y-0.5">
+          Área do Cliente
+        </a>
+      </nav>
+
+      <div class="md:hidden">
+        <a href="/customer/" class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md">
+          Entrar
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="pt-28 pb-20 px-6">
+    
+    <section class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center mb-24">
+      <div class="space-y-6">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shadow-sm border border-emerald-200">
+          🌱 Tecnologia e Natureza
+        </div>
+
+        <h1 class="text-5xl md:text-6xl font-lora font-bold text-emerald-950 leading-tight">
+          Grene <br>
+          <span class="text-3xl md:text-4xl italic font-medium text-slate-600">Facilitando o cultivo</span>
+        </h1>
+
+        <p class="text-lg text-slate-500 font-medium max-w-md leading-relaxed">
+          Monitoramento em tempo real e orientações personalizadas para manter suas plantas saudáveis, sem complicações.
+        </p>
+
+        <div class="flex gap-4 pt-4">
+          <a href="#contact" class="bg-emerald-600 hover:bg-emerald-800 text-white px-8 py-4 rounded-2xl text-sm font-bold shadow-lg shadow-emerald-200 transition-all hover:-translate-y-1">
+            Falar com a Grene
+          </a>
+          <a href="#about-us" class="bg-white border border-slate-200 text-slate-600 px-8 py-4 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all hover:-translate-y-1">
+            Saber mais
+          </a>
+        </div>
+      </div>
+
+      <div class="relative">
+        <div class="absolute -inset-4 bg-emerald-200/50 rounded-[3rem] blur-2xl -z-10"></div>
+        <div class="bg-white p-3 rounded-[3rem] shadow-xl shadow-slate-200/50 border border-slate-100">
+            <img src="{% static '/landing/img/main-background.png' %}" alt="App Grene" class="w-full rounded-[2.5rem] object-cover h-[500px]">
+        </div>
+        
+        <div class="absolute -left-4 bottom-10 bg-white p-4 rounded-[2rem] shadow-lg border border-slate-100 flex items-center gap-3 scale-90 md:scale-100 animate-bounce" style="animation-duration: 3s;">
+           <span class="text-2xl">💧</span>
+           <div>
+             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Umidade</p>
+             <p class="font-lora font-bold text-emerald-600">Ideal (60%)</p>
+           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-6xl mx-auto mb-24">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-3xl mb-6">📊</div>
+          <h3 class="font-lora font-bold text-xl text-emerald-950 mb-2">Dados em Tempo Real</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Sensores precisos de luz, umidade e temperatura enviam atualizações constantes para o seu app.</p>
+        </div>
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl mb-6">💡</div>
+          <h3 class="font-lora font-bold text-xl text-emerald-950 mb-2">Monitoramento Inteligente</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Saiba exatamente se sua planta precisa de mais sol ou se está na hora de regar.</p>
+        </div>
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+          <div class="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl mb-6">📱</div>
+          <h3 class="font-lora font-bold text-xl text-emerald-950 mb-2">Controle Total</h3>
+          <p class="text-slate-500 text-sm leading-relaxed">Histórico completo e gráficos detalhados na palma da sua mão, onde você estiver.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about-us" class="max-w-5xl mx-auto mb-24">
+      <div class="bg-white rounded-[3rem] p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 class="text-4xl font-lora font-bold text-emerald-950 mb-6">Quem somos?</h2>
+              <div class="space-y-4 text-slate-600 font-medium leading-relaxed">
+                <p>
+                  Na <span class="text-emerald-600 font-bold">Grene</span>, acreditamos que cuidar de uma planta deve ser simples e prazeroso.
+                </p>
+                <p>
+                  Unimos tecnologia e natureza desenvolvendo vasos inteligentes que "conversam" com você. Com sensores de alta precisão, traduzimos as necessidades biológicas da planta em notificações simples no seu celular.
+                </p>
+                <p>
+                  Seja em casa ou no escritório, transformamos qualquer pessoa em um especialista em cultivo.
+                </p>
+              </div>
+            </div>
+            <div class="relative h-64 md:h-full bg-slate-100 rounded-[2rem] overflow-hidden">
+                <div class="absolute inset-0 flex items-center justify-center text-slate-300">
+                    <span class="text-6xl">🌿</span>
+                </div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="max-w-3xl mx-auto">
+      <div class="text-center mb-10 space-y-2">
+        <h2 class="text-4xl font-lora font-bold text-emerald-950">Fale Conosco</h2>
+        <p class="text-slate-500">Dúvidas? Parcerias? Mande uma mensagem.</p>
+      </div>
+
+      <div class="bg-white rounded-[3rem] p-8 md:p-12 shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0"></div>
+
+        <form class="relative z-10 space-y-5" method="post" action="">
+            {% csrf_token %}
+            
+            <div class="space-y-1">
+                <label for="nome" class="text-xs font-bold text-slate-400 uppercase ml-2">Nome Completo</label>
+                <input id="nome" name="nome" required class="w-full bg-[#EBEFE9] border-transparent focus:bg-white border-2 focus:border-emerald-200 rounded-2xl px-5 py-4 font-medium outline-none transition-all placeholder:text-slate-400" placeholder="Digite seu nome">
+            </div>
+
+            <div class="space-y-1">
+                <label for="email" class="text-xs font-bold text-slate-400 uppercase ml-2">E-mail</label>
+                <input id="email" name="email" type="email" required class="w-full bg-[#EBEFE9] border-transparent focus:bg-white border-2 focus:border-emerald-200 rounded-2xl px-5 py-4 font-medium outline-none transition-all placeholder:text-slate-400" placeholder="seu@email.com">
+            </div>
+
+            <div class="space-y-1">
+                <label for="mensagem" class="text-xs font-bold text-slate-400 uppercase ml-2">Mensagem</label>
+                <textarea id="mensagem" name="mensagem" required rows="4" class="w-full bg-[#EBEFE9] border-transparent focus:bg-white border-2 focus:border-emerald-200 rounded-2xl px-5 py-4 font-medium outline-none transition-all placeholder:text-slate-400 resize-none" placeholder="Como podemos ajudar?"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-emerald-600 hover:bg-emerald-800 text-white text-lg font-bold rounded-2xl shadow-lg shadow-emerald-200 transition-all hover:-translate-y-1 mt-4">
+                Enviar Mensagem
+            </button>
+        </form>
+
+        <div class="mt-8 text-center text-sm text-slate-400">
+            <p>Ou envie um email para <a href="mailto:sacgrene@gmail.com" class="text-emerald-600 font-bold hover:underline">sacgrene@gmail.com</a></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500 font-medium">
+        <p>© {% now "Y" %} Grene. Todos os direitos reservados.</p>
+        <div class="flex gap-4 mt-2 md:mt-0">
+            <a href="#" class="hover:text-emerald-700">Privacidade</a>
+            <a href="#" class="hover:text-emerald-700">Termos</a>
+            <a href="https://instagram.com" class="hover:text-emerald-700 font-bold">Instagram</a>
+        </div>
+    </div>
+  </footer>
+
+</body>
+</html>

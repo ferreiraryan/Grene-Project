@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .body { fill:#22C55E; transform-origin:center; animation: breathe 4s ease-in-out infinite; }
+    .spike { stroke:#14532D; stroke-width:1.5; stroke-linecap:round; }
+    @keyframes breathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  </style>
+  <ellipse cx="32" cy="40" rx="10" ry="14" class="body"/>
+  <line x1="32" y1="26" x2="32" y2="22" class="spike"/>
+  <line x1="28" y1="28" x2="26" y2="24" class="spike"/>
+  <line x1="36" y1="28" x2="38" y2="24" class="spike"/>
+</svg>
+

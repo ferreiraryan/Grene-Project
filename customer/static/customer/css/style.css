@@ -1,0 +1,9 @@
+
+#temperature-chart,
+#humidity-chart,
+#soil-chart,
+#light-chart {
+/* garante que o canvas siga o container e não cresça sozinho */
+height: 100% !important;
+width: 100% !important;
+}

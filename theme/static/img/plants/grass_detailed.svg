@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .blade { stroke:#16A34A; stroke-width:2; stroke-linecap:round; transform-origin:bottom; animation: grass 2.5s ease-in-out infinite; }
+    @keyframes grass { 0%,100%{transform:rotate(0)} 50%{transform:rotate(3deg)} }
+  </style>
+  <path d="M24 60 Q24 40 22 20" class="blade"/>
+  <path d="M28 60 Q28 42 30 18" class="blade" style="animation-delay:0.2s"/>
+  <path d="M32 60 Q32 38 34 16" class="blade" style="animation-delay:0.4s"/>
+  <path d="M36 60 Q36 42 38 20" class="blade" style="animation-delay:0.6s"/>
+  <path d="M40 60 Q40 40 42 22" class="blade" style="animation-delay:0.8s"/>
+</svg>
+

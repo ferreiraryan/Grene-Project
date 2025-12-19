@@ -1,0 +1,167 @@
+{% extends "customer/base.html" %}
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="min-h-[calc(100vh-96px)] bg-[#EBEFE9] font-sans text-slate-800 pb-20">
+  
+  <div class="max-w-4xl mx-auto px-6 py-12 space-y-10">
+
+    <section class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Organização</p>
+        <h1 class="text-4xl font-lora font-bold text-emerald-950">Minhas Tarefas</h1>
+      </div>
+
+      <a href="{% url 'customer:task_create' %}" 
+         class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-800 text-white text-sm font-bold px-6 py-3 rounded-2xl shadow-lg shadow-emerald-200 transition-all hover:scale-105 active:scale-95">
+        <span class="text-xl leading-none font-light">+</span>
+        <span>Nova Tarefa</span>
+      </a>
+    </section>
+
+    <section class="space-y-6">
+      {% if manual_tasks %}
+        <div class="space-y-4">
+          {% for task in manual_tasks %}
+            <div class="group flex items-start gap-4 p-5 bg-white rounded-[2rem] shadow-sm border border-slate-100 hover:shadow-md hover:border-emerald-200 transition-all duration-300 {% if task.is_done %}opacity-60 bg-slate-50{% endif %}">
+              
+              <a href="{% url 'customer:task_toggle_status' task.pk %}?next={{ request.path }}" 
+                 class="mt-1 shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all
+                        {% if task.is_done %}bg-emerald-500 border-emerald-500{% else %}border-slate-300 hover:border-emerald-500{% endif %}">
+                {% if task.is_done %}
+                  <svg class="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                {% else %}
+                  <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                {% endif %}
+              </a>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-base font-bold text-slate-700 {% if task.is_done %}line-through text-slate-400{% endif %}">
+                    {{ task.title }}
+                  </span>
+                  
+                  {% if task.pot %}
+                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider border border-slate-200">
+                      {{ task.pot.name }}
+                    </span>
+                  {% endif %}
+                </div>
+
+                {% if task.description %}
+                  <p class="text-xs text-slate-500 font-medium leading-relaxed max-w-lg {% if task.is_done %}text-slate-400{% endif %}">
+                    {{ task.description|truncatewords:15 }}
+                  </p>
+                {% endif %}
+                
+                <div class="flex md:hidden items-center gap-3 mt-3">
+                   {% if task.due_date %}
+                     <span class="text-[10px] font-bold {% if task.is_overdue %}text-red-500{% else %}text-slate-400{% endif %}">
+                       📅 {{ task.due_date|date:"d/m" }}
+                     </span>
+                   {% endif %}
+                </div>
+              </div>
+
+              <div class="hidden md:flex flex-col items-end gap-2 shrink-0">
+                {% if task.due_date %}
+                  {% if task.is_overdue %}
+                    <span class="inline-flex items-center gap-1 text-xs font-bold text-red-500 bg-red-50 px-2 py-1 rounded-lg">
+                      ⚠️ Atrasada ({{ task.due_date|date:"d/m" }})
+                    </span>
+                  {% elif task.is_due_today %}
+                    <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
+                      Hoje
+                    </span>
+                  {% else %}
+                    <span class="text-xs font-bold text-slate-400">
+                      {{ task.due_date|date:"d/m" }}
+                    </span>
+                  {% endif %}
+                {% endif %}
+
+                {% if not task.is_done %}
+                  {% if task.priority == 'high' %}
+                    <span class="text-[10px] font-black text-red-400 uppercase tracking-widest">Alta Prioridade</span>
+                  {% elif task.priority == 'normal' %}
+                    <span class="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Normal</span>
+                  {% else %}
+                    <span class="text-[10px] font-bold text-slate-300 uppercase tracking-widest">Baixa</span>
+                  {% endif %}
+                {% else %}
+                   <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">Concluída</span>
+                {% endif %}
+                
+                <a href="{% url 'customer:task_delete' task.pk %}" class="text-slate-300 hover:text-red-400 transition-colors mt-1" title="Excluir tarefa">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </a>
+              </div>
+
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="py-16 text-center bg-white rounded-[3rem] border border-dashed border-slate-200 shadow-sm">
+          <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-2xl mx-auto mb-4 text-emerald-600 shadow-inner">
+            📝
+          </div>
+          <h3 class="text-lg font-bold text-slate-700">Nenhuma tarefa manual</h3>
+          <p class="text-slate-400 text-sm mb-6">Crie lembretes para regar, adubar ou podar suas plantas.</p>
+          <a href="{% url 'customer:task_create' %}" class="text-emerald-600 font-bold text-sm hover:underline uppercase tracking-wider">
+            Criar agora
+          </a>
+        </div>
+      {% endif %}
+    </section>
+
+    {% if auto_tasks %}
+      <section class="pt-8 border-t border-slate-200/60">
+        <div class="flex items-center gap-2 mb-6">
+          <span class="flex h-2 w-2 rounded-full bg-blue-400"></span>
+          <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-slate-400">Sugestões do Sistema</h2>
+        </div>
+
+        <div class="space-y-4">
+          {% for task in auto_tasks %}
+            <div class="flex items-center justify-between bg-gradient-to-r from-blue-50/50 to-white p-5 rounded-[2rem] border border-blue-100/50 shadow-sm">
+              
+              <div class="flex gap-4 items-center">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-500 flex items-center justify-center text-lg shadow-sm">
+                  💡
+                </div>
+                <div>
+                  <h3 class="font-bold text-slate-700 text-sm">{{ task.title }}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Para <span class="font-bold text-slate-600">{{ task.pot.name }}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <a href="{% url 'customer:task_delete' task.pk %}" class="text-slate-400 hover:text-red-400 text-xs font-bold px-3 py-2 hover:bg-red-50 rounded-xl transition-colors">
+                  Ignorar
+                </a>
+                <a href="{% url 'customer:task_toggle_status' task.pk %}?next={{ request.path }}" 
+                   class="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-lg shadow-blue-200 transition-all hover:-translate-y-0.5">
+                  Aceitar & Concluir
+                </a>
+              </div>
+
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </div>
+
+ <div class="mt-12 mb-4 text-sm text-gray-600 flex justify-center">
+  <a href="{% url 'customer:index' %}"
+     class="hover:underline text-emerald-600 font-bold uppercase tracking-wider text-xs">
+    ← Voltar ao painel
+  </a>
+</div>
+
+
+</main>
+{% endblock content %}

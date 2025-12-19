@@ -1,0 +1,377 @@
+{% extends "customer/base.html" %}
+{% load static %}
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="min-h-[calc(100vh-96px)] bg-[#eaf4e6]">
+
+  <div class="max-w-5xl mx-auto px-4 lg:px-6 py-10 space-y-10">
+
+    <!-- HERO / RESUMO GERAL -->
+    <section class="flex justify-center">
+      <div class="w-full max-w-3xl bg-gradient-to-b from-grene-primary to-grene-dark p-6 shadow-[0_14px_30px_rgba(0,0,0,0.25)] rounded-xl">
+        <div class="bg-grene-light/90 h-40 sm:h-44 w-full shadow-inner flex flex-col items-center justify-center text-center">
+          <p class="text-xs uppercase tracking-[0.2em] text-grene-dark/70">Ambiente atual</p>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-lora text-grene-dark">
+            {{ selected_env }}
+          </h1>
+          {% if health_score %}
+            <p class="mt-3 text-sm text-grene-dark/80">
+              Saúde geral hoje: <span class="font-semibold">{{ health_score }}/100</span>
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+        <!-- FILTROS: Todos / Favoritos / Grupos -->
+    <section class="flex justify-center mt-6">
+      <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-300/60 scrollbar-track-transparent">
+
+        <!-- Todos -->
+        <a
+          href="{% url 'customer:index' %}"
+          class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.18em]
+                 {% if not selected_group and view_mode != 'favorites' %}
+                   bg-emerald-700 text-white shadow
+                 {% else %}
+                   bg-white/70 text-slate-600 border border-slate-200 hover:bg-emerald-50
+                 {% endif %}">
+          Todos
+        </a>
+
+        <!-- Favoritos -->
+        <a
+          href="{% url 'customer:index' %}?view=favorites"
+          class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.18em] flex items-center gap-1
+                 {% if view_mode == 'favorites' %}
+                   bg-amber-500 text-white shadow
+                 {% else %}
+                   bg-white/70 text-slate-600 border border-slate-200 hover:bg-amber-50
+                 {% endif %}">
+          <span>★</span>
+          <span>Favoritos</span>
+        </a>
+
+        <!-- Grupos -->
+        {% for group in groups %}
+          <a
+            href="{% url 'customer:index' %}?group={{ group.id }}"
+            class="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-[0.18em]
+                   {% if selected_group and selected_group.id == group.id %}
+                     bg-emerald-900 text-emerald-50 shadow
+                   {% else %}
+                     bg-white/70 text-slate-600 border border-slate-200 hover:bg-emerald-50
+                   {% endif %}">
+            {{ group.name }}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+
+
+    <!-- CARROSSEL DAS 5 PRIMEIRAS PLANTAS -->
+<section class="space-y-3 mt-4">
+  <div class="flex items-center justify-between px-1">
+    <h2 class="text-sm font-semibold uppercase tracking-[0.18em] text-gray-600">
+      Plantas em destaque
+    </h2>
+    <span class="text-[11px] text-gray-500">
+      {% if favorite_pots %}
+        Favoritos ({{ favorite_pots|length }})
+      {% else %}
+        Primeiros {{ pots|length }} vasos
+      {% endif %}
+    </span>
+  </div>
+
+  <div class="relative flex justify-center">
+    <div class="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-thin scrollbar-thumb-grene-dark/40 scrollbar-track-transparent max-w-full">
+      {% if favorite_pots %}
+        {% for pot in favorite_pots %}
+          <a
+            href="{% url 'customer:pot_detail' pot_slug=pot.slug %}"
+            class="min-w-[140px] max-w-[160px] snap-center bg-white border border-gray-200 shadow-sm px-3 pt-3 pb-2 flex flex-col items-center gap-2 hover:-translate-y-[2px] transition rounded-xl"
+          >
+<div class="w-full aspect-square flex items-center justify-center bg-emerald-50/50 rounded-2xl group-hover:bg-emerald-100/50 transition-colors overflow-hidden p-2">
+                 
+                 <div class="scale-90 origin-center flex items-center justify-center">
+                    {% include "customer/partials/_pot_plant_svg.html" with pot=pot plant_size="w-12 h-12" pot_width="w-8" pot_height="h-5" shadow_width="w-10" %}
+                 </div>
+
+              </div>
+            <p class="text-xs font-semibold text-grene-dark truncate w-full text-center">{{ pot.name }}</p>
+            <p class="text-[10px] text-gray-500 truncate w-full text-center">{{ pot.plant.name }}</p>
+          </a>
+        {% endfor %}
+      {% else %}
+        {% for pot in pots|slice:":5" %}
+          <a
+            href="{% url 'customer:pot_detail' pot_slug=pot.slug %}"
+            class="min-w-[140px] max-w-[160px] snap-center bg-white border border-gray-200 shadow-sm px-3 pt-3 pb-2 flex flex-col items-center gap-2 hover:-translate-y-[2px] transition"
+          >
+                    
+                 <div class="scale-90 origin-center flex items-center justify-center">
+                    {% include "customer/partials/_pot_plant_svg.html" with pot=pot plant_size="w-12 h-12" pot_width="w-8" pot_height="h-5" shadow_width="w-10" %}
+                 </div>
+            <p class="text-xs font-semibold text-grene-dark truncate w-full text-center">{{ pot.name }}</p>
+            <p class="text-[10px] text-gray-500 truncate w-full text-center">{{ pot.plant.name }}</p>
+          </a>
+        {% empty %}
+          <p class="text-xs text-gray-600 px-1">Nenhuma planta cadastrada ainda 🌱</p>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+
+    <!-- BOTÃO ADICIONAR -->
+    <section class="flex justify-center">
+      <a
+        href="{% url 'customer:pot_create' %}"
+        class="inline-flex items-center justify-center px-10 py-2.5 bg-grene-primary text-grene-dark font-semibold shadow-[0_6px_0_#386C5F] hover:translate-y-[1px] hover:shadow-[0_4px_0_#386C5F] transition"
+      >
+        Adicionar
+      </a>
+    </section>
+
+    <!-- AVISOS EM VERMELHO -->
+    <section class="flex justify-center">
+      <div class="w-full max-w-3xl bg-red-500 shadow-[0_12px_0_rgba(0,0,0,0.25)] px-6 py-4 text-sm text-white">
+        {% if alerts %}
+          <ul class="list-disc list-inside space-y-1">
+            {% for alert in alerts %}
+              <li>{{ alert }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhum aviso crítico neste momento.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- GRID DE VASOS (TODOS) -->
+    <section id="pots" class="flex mt-8 space-y-6 flex-col items-center">
+      <div class="flex items-center justify-between px-6 max-w-7xl mx-auto w-full">
+        <div class="flex items-center gap-3">
+          <div class="h-6 w-1 bg-emerald-500 rounded-full"></div>
+          <h2 class="text-lg font-lora font-bold text-slate-700">Seus Vasos</h2>
+        </div>
+        <span class="text-xs font-bold bg-white border border-slate-100 px-3 py-1 rounded-full text-slate-500 shadow-sm">
+          {{ pots|length }} ativos
+        </span>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-4 place-items-center items-center">
+        
+        {% for pot in pots %}
+          <a
+            href="{% url 'customer:pot_detail' pot_slug=pot.slug %}"
+            class="group relative shrink-0 w-44 aspect-square bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] 
+                   border border-slate-100 flex flex-col items-center justify-center gap-3
+                   hover:-translate-y-2 hover:shadow-emerald-100/50 hover:shadow-2xl hover:border-emerald-200
+                   transition-all duration-300 snap-center cursor-pointer overflow-hidden"
+          >
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl shadow-inner group-hover:scale-110 transition-transform">
+              🌱
+            </div>
+
+            <div class="text-center px-2 w-full">
+              <h3 class="font-bold text-slate-700 text-sm truncate w-full group-hover:text-emerald-700 transition-colors">
+                {{ pot.name }}
+              </h3>
+              <p class="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+                {{ pot.plant.name }}
+              </p>
+            </div>
+
+            <span class="absolute bottom-3 text-[9px] text-slate-300 font-mono opacity-0 group-hover:opacity-100 transition-opacity">
+              #{{ pot.id }}
+            </span>
+          </a>
+        {% empty %}
+          <div class="w-full text-center py-10 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+            <p class="text-slate-500 font-medium">Nenhum vaso cadastrado ainda 🌱</p>
+            <a href="{% url 'customer:pot_create' %}" class="text-xs font-bold text-emerald-600 hover:underline mt-2 inline-block">
+              Adicionar primeiro vaso
+            </a>
+          </div>
+        {% endfor %}
+        
+        {% if pots %}
+        <a href="{% url 'customer:pot_create' %}" class="shrink-0 w-44 aspect-square rounded-3xl border-2 border-dashed border-emerald-200 flex flex-col items-center justify-center gap-2 text-emerald-600 hover:bg-emerald-50/50 hover:border-emerald-400 transition-all snap-center group">
+            <span class="text-3xl group-hover:scale-125 transition-transform duration-300">+</span>
+            <span class="text-xs font-bold uppercase tracking-wider">Novo Vaso</span>
+        </a>
+        {% endif %}
+
+      </div>
+    </section>
+    <section class="mt-6 space-y-3">
+<section class="space-y-4">
+  <div class="flex items-center justify-between px-1">
+  <h2 class="text-sm font-bold uppercase tracking-[0.2em] text-slate-400">
+    Agenda
+  </h2>
+
+  <a href="{% url 'customer:task_create' %}"
+     class="relative top-[35px] text-[20px] font-bold text-emerald-600 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors">
+    + NOVA TAREFA
+  </a>
+</div>
+        <a href="{% url 'customer:task_list' %}" class="text-[20px] font-bold text-emerald-600 hover:underline">
+          Ver todas →
+        </a>
+
+{% if tasks %}
+      <div class="space-y-3 mt-6">
+        <div class="flex items-center justify-between px-1">
+           <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
+             Foco do dia
+           </h2>
+        </div>
+
+        <div class="grid gap-3">
+          {% for task in tasks %}
+            <div class="group relative flex items-center gap-4 p-4 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-emerald-200 hover:-translate-y-[1px] transition-all duration-300">
+              
+              <a href="{% url 'customer:task_toggle_status' task.pk %}?next={{ request.path }}" 
+                 class="shrink-0 w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center hover:border-emerald-500 hover:bg-emerald-50 transition-all group/check"
+                 title="Concluir tarefa">
+                 <div class="w-3 h-3 rounded-full bg-emerald-500 opacity-0 group-hover/check:opacity-100 transition-opacity"></div>
+              </a>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-sm font-bold text-slate-700 truncate pr-2">
+                    {{ task.title }}
+                  </span>
+                  
+                  {% if task.priority == 'high' %}
+                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md bg-red-50 text-[10px] font-black text-red-600 uppercase tracking-wider border border-red-100">
+                      Alta
+                    </span>
+                  {% elif task.priority == 'normal' %}
+                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-[10px] font-bold text-amber-600 uppercase tracking-wider border border-amber-100">
+                      Normal
+                    </span>
+                  {% else %}
+                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Baixa
+                    </span>
+                  {% endif %}
+                </div>
+
+                <div class="flex items-center gap-3 text-xs">
+                  {% if task.is_overdue %}
+                    <span class="font-bold text-red-500 flex items-center gap-1">
+                      ⚠️ Atrasada há {{ task.due_date|timesince }}
+                    </span>
+                  {% elif task.is_due_today %}
+                    <span class="font-bold text-emerald-600 flex items-center gap-1">
+                      📅 Vence hoje
+                    </span>
+                  {% elif task.due_date %}
+                    <span class="font-medium text-slate-400">
+                      Para {{ task.due_date|date:"d M" }}
+                    </span>
+                  {% else %}
+                    <span class="font-medium text-slate-400">
+                      Sem data definida
+                    </span>
+                  {% endif %}
+
+                  {% if task.pot %}
+                    <span class="text-slate-300">•</span>
+                    <span class="font-medium text-slate-500 truncate max-w-[100px]">
+                      {{ task.pot.name }}
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="mt-6 py-8 text-center bg-white/60 rounded-2xl border-2 border-dashed border-slate-200">
+        <p class="text-2xl mb-2">🎉</p>
+        <p class="text-sm font-bold text-slate-600">Tudo em dia!</p>
+        <p class="text-xs text-slate-400">Nenhuma pendência urgente para hoje.</p>
+        <a href="{% url 'customer:task_create' %}" class="inline-block mt-3 text-xs font-bold text-emerald-600 hover:underline uppercase tracking-wider">
+          + Adicionar tarefa futura
+        </a>
+      </div>
+    {% endif %}
+      </section>
+
+
+    <!-- BLOCO DE ESTATÍSTICAS MÉDIAS (mantido igual ao anterior) -->
+    <section  id="history" class="flex justify-center pt-8 ">
+      <div class="w-full max-w-4xl bg-gradient-to-t from-grene-primary to-grene-light px-6 py-6 shadow-[0_18px_32px_rgba(0,0,0,0.35)] rounded-xl">
+
+        <div class="grid gap-4 md:grid-cols-3 auto-rows-[90px] text-sm text-grene-dark">
+
+          <!-- bloco grande superior esquerdo -->
+          <div class="bg-[#d7f5e5] shadow-inner p-3 flex flex-col justify-between">
+            <span class="text-xs uppercase tracking-wide text-gray-600">Temperatura média</span>
+            <span class="text-xl font-bold">
+              {{ avg_temp|default:"--"|floatformat:1 }}°C
+            </span>
+            <span class="text-[11px] text-gray-600">{{ summary_delta.temp }}</span>
+          </div>
+
+          <!-- bloco alto central -->
+          <div class="bg-[#d7f5e5] shadow-inner p-3 flex flex-col justify-between md:row-span-2">
+            <span class="text-xs uppercase tracking-wide text-gray-600">Umidade do solo</span>
+            <span class="text-xl font-bold">
+              {{ avg_hum_soil|default:"--"|floatformat:0 }}%
+            </span>
+            <span class="text-[11px] text-gray-600">
+              {{ summary_delta.soil }}
+            </span>
+          </div>
+
+          <!-- bloco superior direito -->
+          <div class="bg-[#d7f5e5] shadow-inner p-3 flex flex-col justify-between">
+            <span class="text-xs uppercase tracking-wide text-gray-600">Luz média</span>
+            <span class="text-xl font-bold">
+              {{ avg_light|default:"--"|floatformat:0 }} lx
+            </span>
+            <span class="text-[11px] text-gray-600">
+              {{ summary_delta.light }}
+            </span>
+          </div>
+
+          <!-- bloco inferior esquerdo -->
+          <div class="bg-[#d7f5e5] shadow-inner p-3 flex flex-col justify-between">
+            <span class="text-xs uppercase tracking-wide text-gray-600">Vasos ativos</span>
+            <span class="text-xl font-bold">
+              {{ pots|length }}
+            </span>
+            <span class="text-[11px] text-gray-600">
+              Monitorando em tempo real
+            </span>
+          </div>
+
+          <!-- faixa grande inferior -->
+          <div class="bg-[#d7f5e5] shadow-inner p-3 md:col-span-2 flex flex-col justify-between">
+            <span class="text-xs uppercase tracking-wide text-gray-600">Resumo do dia</span>
+            <p class="text-sm mt-1 leading-snug">
+              {{ story }}
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+{% endblock content %}
+

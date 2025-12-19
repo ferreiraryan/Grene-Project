@@ -1,0 +1,105 @@
+{% load static %}
+<header class="bg-gradient-to-r from-grene-primary to-grene-dark shadow-md">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+
+    <!-- 🌱 Logo + Nome -->
+    <div class="flex items-center gap-3">
+      <img
+        src="{% static '/global/img/Logo.png' %}"
+        alt="Grene Logo"
+        class="h-12 w-auto drop-shadow-md animate-float"
+      />
+      <h1 class="text-2xl font-lora italic text-white">Grene</h1>
+
+      {% if request.session.is_demo %}
+        <span class="ml-2 text-[11px] px-2 py-1 rounded-full
+                     bg-white/90 text-grene-accent font-bold tracking-wide">
+          DEMO
+        </span>
+      {% endif %}
+    </div>
+
+    <!-- 🔗 Navegação + Usuário -->
+    <div class="flex items-center gap-4">
+
+      <!-- Links principais -->
+      <nav class="hidden sm:flex items-center gap-3 text-sm font-semibold">
+        <a
+          href="{% url 'customer:index' %}"
+          class="text-white/90 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+        >
+          Dashboard
+        </a>
+
+        <a
+          href="{% url 'customer:task_list' %}"
+          class="text-white/80 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+        >
+          Tarefas
+        </a>
+
+        <a
+          href="{% url 'customer:pot_groups_list' %}"
+          class="text-white/90 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+        >
+          🌿 Grupos
+        </a>
+      </nav>
+
+      <!-- Separador -->
+      <div class="hidden sm:block h-8 w-px bg-white/25"></div>
+
+      <!-- Usuário / Demo -->
+      <div class="flex items-center gap-3">
+
+        {% if request.session.is_demo %}
+          <!-- 👀 DEMO MODE -->
+          <div class="hidden sm:flex items-center gap-2 text-white/90">
+            <div class="h-8 w-8 rounded-full bg-white/15 flex items-center justify-center text-sm font-bold">
+              👀
+            </div>
+            <span class="text-xs font-medium">
+              Visitante (demo)
+            </span>
+          </div>
+
+          <!-- Sair do demo -->
+          <a
+            href="{% url 'customer:logout' %}"
+            class="bg-white/90 hover:bg-white text-grene-accent
+                   px-4 py-1.5 rounded-lg font-semibold shadow-md
+                   text-xs sm:text-sm transition-transform hover:scale-105"
+          >
+            Sair do demo
+          </a>
+
+        {% else %}
+          <!-- 👤 Usuário real -->
+          <div class="hidden sm:flex items-center gap-2 text-white/90">
+            <div class="h-8 w-8 rounded-full bg-white/15 flex items-center justify-center text-sm font-bold">
+              {{ request.user.username|first|upper }}
+            </div>
+            <span class="text-xs font-medium max-w-[120px] truncate">
+              {{ request.user.username }}
+            </span>
+          </div>
+
+          <!-- Logout real -->
+          <form action="{% url 'customer:logout' %}" method="post">
+            {% csrf_token %}
+            <button
+              type="submit"
+              class="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded-lg
+                     font-semibold shadow-md text-xs sm:text-sm
+                     transition-transform hover:scale-105"
+            >
+              Sair
+            </button>
+          </form>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</header>
+

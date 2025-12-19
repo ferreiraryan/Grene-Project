@@ -1,0 +1,108 @@
+{% extends "customer/base.html" %}
+{% load widget_tweaks %}
+
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="max-w-4xl mx-auto px-4 py-10 space-y-8">
+
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-lora font-bold text-grene-dark">
+      {% if mode == "edit" %}Editar Grupo{% else %}Criar Novo Grupo{% endif %}
+    </h1>
+    <a href="{% url 'customer:pot_groups_list' %}"
+       class="text-sm font-bold text-gray-400 hover:text-grene-dark transition-colors">
+      Cancelar
+    </a>
+  </div>
+
+  <form method="post" class="space-y-8">
+    {% csrf_token %}
+
+    <div class="bg-white border border-gray-100 rounded-[2rem] p-6 md:p-8 shadow-sm space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-widest text-gray-400 ml-1">
+            Nome do Grupo
+          </label>
+          {{ form.name|add_class:"w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-grene-dark font-semibold focus:ring-2 focus:ring-grene-accent focus:border-transparent outline-none transition-all placeholder-gray-300" }}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-bold uppercase tracking-widest text-gray-400 ml-1">
+            Descrição
+          </label>
+          {{ form.description|add_class:"w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-600 focus:ring-2 focus:ring-grene-accent focus:border-transparent outline-none transition-all placeholder-gray-300" }}
+          {{ form.description.errors }}
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex items-center gap-2 ml-1">
+        <div class="h-5 w-1 bg-grene-accent rounded-full"></div>
+        <h2 class="text-lg font-bold text-grene-dark">Selecione os Vasos</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+
+        {% for pot in form.fields.pots.queryset %}
+          <label class="relative cursor-pointer group">
+
+            <input
+              type="checkbox"
+              name="pots"
+              value="{{ pot.id }}"
+              class="peer sr-only"
+              {% if pot in form.instance.pots.all %}checked{% endif %}
+            >
+
+            <div
+              class="aspect-square bg-white rounded-3xl border-2 border-gray-100 p-4 flex flex-col items-center justify-center gap-3 transition-all duration-300
+                     hover:border-grene-accent/50 hover:shadow-md hover:-translate-y-1
+                     peer-checked:border-grene-accent peer-checked:bg-emerald-50/30 peer-checked:shadow-lg peer-checked:shadow-grene-accent/10">
+
+              <div class="flex items-center justify-center pointer-events-none">
+                {% include "customer/partials/_pot_plant_svg.html" with pot=pot plant_size="w-20 h-20" pot_width="w-10" pot_height="h-6" shadow_width="w-12" %}
+              </div>
+
+              <div class="text-center w-full">
+                <p class="font-bold text-sm text-grene-dark truncate">{{ pot.name }}</p>
+                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider truncate">
+                  {{ pot.plant.name }}
+                </p>
+              </div>
+            </div>
+          </label>
+        {% empty %}
+          <div class="col-span-full py-12 text-center bg-gray-50 rounded-[2rem] border-2 border-dashed border-gray-200">
+            <p class="text-gray-500 mb-2">Você ainda não tem vasos cadastrados.</p>
+            <a href="{% url 'customer:pot_create' %}"
+               class="text-grene-accent font-bold hover:underline">
+              Cadastre um vaso primeiro
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if form.pots.errors %}
+        <p class="text-sm text-red-500 font-medium ml-1">{{ form.pots.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <div class="flex justify-end pt-4">
+      <button
+        type="submit"
+        class="inline-flex items-center gap-2 px-8 py-4 bg-grene-accent text-white text-base font-bold rounded-2xl hover:bg-grene-dark hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-grene-accent/20">
+        <span>Salvar Grupo</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </button>
+    </div>
+
+  </form>
+</main>
+{% endblock content %}
+

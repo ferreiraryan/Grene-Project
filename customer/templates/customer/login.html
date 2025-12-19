@@ -1,0 +1,66 @@
+{% extends "customer/base.html" %}
+{% load static %}
+{% load widget_tweaks %}
+
+
+{% block content %}
+<section class="min-h-screen flex flex-col md:flex-row items-center justify-center bg-gradient-to-br from-grene-light via-grene-primary to-grene-dark text-gray-800">
+
+  <!-- 🌿 Lado esquerdo: formulário -->
+  <div class="w-full md:w-1/2 flex flex-col justify-center items-center p-8 md:p-16">
+    <div class="w-full max-w-md bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-8 border border-grene-accent/30">
+      
+      <div class="flex items-center justify-center mb-6">
+        <img src="{% static 'global/img/Logo.png' %}" alt="Grene Logo" class="h-14 w-auto drop-shadow-md">
+        <h1 class="text-3xl font-lora italic text-grene-dark ml-3">Grene</h1>
+      </div>
+
+      <h2 class="text-2xl font-semibold text-center text-grene-dark mb-6 tracking-wide">Entrar na sua conta</h2>
+
+      <!-- 🔑 Formulário -->
+      <form method="POST" class="space-y-5">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div>
+          <label class="block text-sm font-semibold text-grene-dark mb-1">Usuário</label>
+          {{ form.username|add_class:"w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-grene-accent focus:outline-none" }}
+          {{ form.username.errors }}
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-grene-dark mb-1">Senha</label>
+          {{ form.password|add_class:"w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-grene-accent focus:outline-none" }}
+          {{ form.password.errors }}
+        </div>
+
+        <button type="submit"
+          class="w-full bg-grene-accent hover:bg-grene-dark text-white font-semibold py-2 rounded-lg shadow-md transition-transform hover:scale-[1.02]">
+          Entrar
+        </button>
+
+        <!-- 👀 Botão Demo -->
+        <a href="{% url 'customer:demo_enter' %}"
+           class="mt-3 w-full inline-flex items-center justify-center gap-2
+                  border border-grene-accent/40 text-grene-accent
+                  font-semibold py-2 rounded-lg
+                  hover:bg-grene-highlight transition">
+          👀 Entrar no modo demo
+        </a>
+
+      </form>
+
+      <div class="mt-6 text-center text-sm text-gray-600">
+        Não tem os nossos produtos? <br>
+        <a href="#" id="buy_here" class="text-grene-accent hover:underline font-semibold">Compre aqui!</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🪴 Lado direito: imagem -->
+  <div class="hidden md:flex w-1/2 h-screen items-center justify-center bg-gradient-to-bl from-grene-dark to-grene-primary">
+    <img src="{% static 'global/img/potplant 1.png' %}" alt="Login illustration" class="max-w-sm drop-shadow-2xl animate-float">
+  </div>
+</section>
+{% endblock content %}
+

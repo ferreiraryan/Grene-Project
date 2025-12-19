@@ -1,0 +1,12 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .leaf { fill:#4ADE80; transform-origin:center bottom; animation: sway 3s ease-in-out infinite; }
+    .stem { stroke:#15803D; stroke-width:3; stroke-linecap:round; }
+    @keyframes sway { 0%,100%{transform:rotate(0)} 50%{transform:rotate(2deg)} }
+  </style>
+  <line x1="32" y1="60" x2="32" y2="35" class="stem"/>
+  <ellipse cx="32" cy="30" rx="10" ry="6" class="leaf"/>
+  <ellipse cx="24" cy="34" rx="6" ry="4" class="leaf"/>
+  <ellipse cx="40" cy="34" rx="6" ry="4" class="leaf"/>
+</svg>
+

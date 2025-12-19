@@ -1,0 +1,80 @@
+{% extends "customer/base.html" %}
+{% load widget_tweaks %}
+
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<main class="min-h-[calc(100vh-96px)] bg-[#EBEFE9] pb-16 font-sans text-slate-800">
+
+  <div class="max-w-xl mx-auto px-6 py-12 space-y-8">
+
+    <div class="flex items-center justify-between">
+      <div class="space-y-1">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Nova Atividade</p>
+        <h1 class="text-3xl font-lora font-bold text-emerald-950">
+          {% if pot %}
+            Cuidar de <span class="text-emerald-600">{{ pot.name }}</span>
+          {% else %}
+            Criar Tarefa
+          {% endif %}
+        </h1>
+      </div>
+
+      <a href="{% url 'customer:task_list' %}" class="text-sm font-bold text-slate-400 hover:text-emerald-600 transition-colors">
+        Cancelar
+      </a>
+    </div>
+
+    <form method="post" class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 p-8 space-y-6">
+      {% csrf_token %}
+
+      {% if not pot %}
+      <div class="space-y-2">
+        <label class="text-xs font-bold uppercase tracking-widest text-slate-400 ml-1">Qual Vaso?</label>
+        {% render_field form.pot class="w-full bg-[#F8FAFC] border-transparent rounded-xl px-4 py-3 text-slate-700 font-semibold focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all cursor-pointer" %}
+        {% if form.pot.errors %}
+          <p class="text-xs text-red-500 ml-1">{{ form.pot.errors.0 }}</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="space-y-2">
+        <label class="text-xs font-bold uppercase tracking-widest text-slate-400 ml-1">O que fazer?</label>
+        {% render_field form.title placeholder="Ex: Adubar a terra..." class="w-full bg-[#F8FAFC] border-transparent rounded-xl px-4 py-3 text-slate-700 font-semibold placeholder-slate-300 focus:bg-white focus:ring-2 focus:ring-emera d-500 focus:border-transparent outline-none transition-all" %}
+        {% if form.title.errors %}
+          <p class="text-xs text-red-500 ml-1">{{ form.title.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        
+        <div class="space-y-2">
+           <label class="text-xs font-bold uppercase tracking-widest text-slate-400 ml-1">Prioridade</label>
+           {% render_field form.priority class="w-full bg-[#F8FAFC] border-transparent rounded-xl px-4 py-3 text-slate-700 font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all appearance-none cursor-pointer" %}
+        </div>
+
+        <div class="space-y-2">
+           <label class="text-xs font-bold uppercase tracking-widest text-slate-400 ml-1">Para quando?</label>
+           {% render_field form.due_date type="date" class="w-full bg-[#F8FAFC] border-transparent rounded-xl px-4 py-3 text-slate-700 font-medium focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all cursor-pointer" %}
+        </div>
+
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-xs font-bold uppercase tracking-widest text-slate-400 ml-1">Detalhes (Opcional)</label> 
+        {% render_field form.description rows="3" class="w-full bg-[#F8FAFC] border-transparent rounded-xl px-4 py-3 text-slate-700 text-sm leading-relaxed placeholder-slate-300 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all resize-none" %}
+      </div>
+
+      <div class="pt-4">
+        <button type="submit"
+          class="w-full flex items-center justify-center gap-2 py-4 bg-emerald-600 text-white text-base font-bold rounded-2xl hover:bg-emerald-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-200 active:scale-95 transition-all duration-300">
+          <span>Salvar Tarefa</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </button>
+      </div>
+
+    </form>
+
+  </div>
+</main>
+{% endblock content %}

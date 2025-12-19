@@ -1,0 +1,180 @@
+{% extends "customer/base.html" %}
+{% load static %}
+{% block content %}
+{% include "customer/partials/_header_Overview.html" %}
+
+<section class="min-h-[calc(100vh-96px)] bg-gradient-to-b from-grene-light to-grene-primary py-10 px-4 flex flex-col items-center">
+  <div class="w-full max-w-3xl bg-white shadow-lg rounded-2xl p-8 space-y-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-3xl font-lora text-grene-dark">Cadastrar novo vaso</h2>
+        <p class="text-gray-600">Preencha os dados do vaso e escolha uma planta do catálogo.</p>
+      </div>
+      <a href="{% url 'customer:index' %}" class="text-grene-accent hover:text-grene-dark font-semibold">← Voltar</a>
+    </div>
+
+    {% if form.errors %}
+      <div class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4">
+        <p class="font-semibold mb-2">Revise os campos:</p>
+        <ul class="list-disc ml-5 space-y-1 text-sm">
+          {% for field in form %}
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          {% endfor %}
+          {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <form method="post" class="space-y-6">
+      {% csrf_token %}
+      <div class="space-y-2">
+        <label for="id_name" class="block text-sm font-semibold text-grene-dark">Nome do vaso</label>
+        {{ form.name }}
+      </div>
+
+      <div class="space-y-3">
+        <label class="block text-sm font-semibold text-grene-dark">Planta</label>
+        <div class="flex items-center gap-3">
+          <input id="plant-search" type="search" placeholder="Busque pelo nome da planta" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-grene-accent focus:border-grene-accent" autocomplete="off">
+          <button type="button" id="clear-plant" class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-100">Limpar</button>
+        </div>
+        <p class="text-xs text-gray-500">Os resultados são carregados do catálogo de plantas.</p>
+        <div id="plant-results" class="grid md:grid-cols-2 gap-3"></div>
+        <div id="selected-plant" class="hidden bg-grene-light border border-grene-accent text-grene-dark px-4 py-3 rounded-lg items-center justify-between">
+          <div>
+            <p class="text-sm font-semibold">Planta selecionada</p>
+            <p class="text-sm" id="selected-plant-name"></p>
+            <p class="text-xs text-gray-600" id="selected-plant-type"></p>
+          </div>
+          <button type="button" id="remove-selection" class="text-red-600 font-semibold">Remover</button>
+        </div>
+        {{ form.plant }}
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 bg-grene-accent text-white font-semibold rounded-lg shadow hover:bg-grene-dark transition">
+          🪴 Criar vaso
+        </button>
+      </div>
+    </form>
+
+    {% if created_pot %}
+      <div class="border border-grene-accent bg-grene-light rounded-lg p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Vaso criado</p>
+            <h3 class="text-xl font-lora text-grene-dark">{{ created_pot.name }}</h3>
+            <p class="text-sm text-gray-700">{{ created_pot.plant.name }}</p>
+          </div>
+          <a href="{% url 'customer:pot_detail' created_pot.slug %}" class="text-grene-accent font-semibold hover:underline">Ver detalhes →</a>
+        </div>
+        <div class="bg-white border border-dashed border-grene-accent rounded-lg p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-gray-500">Token do sensor</p>
+              <div class="flex items-center gap-2 text-lg font-mono" id="token-container" data-token="{{ created_pot.api_key }}">
+                <span id="token-mask" class="select-all">••••••••••••••••</span>
+                <button type="button" id="toggle-token" class="text-grene-accent hover:text-grene-dark" aria-label="Mostrar token">👁️</button>
+                <button type="button" id="copy-token" class="text-gray-600 hover:text-grene-dark" aria-label="Copiar token">📋</button>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600">Configure o sensor usando este token.</p>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  const searchInput = document.getElementById('plant-search');
+  const resultsContainer = document.getElementById('plant-results');
+  const plantField = document.getElementById('id_plant');
+  const selected = document.getElementById('selected-plant');
+  const selectedName = document.getElementById('selected-plant-name');
+  const selectedType = document.getElementById('selected-plant-type');
+  const removeBtn = document.getElementById('remove-selection');
+  const clearBtn = document.getElementById('clear-plant');
+
+  async function fetchPlants(query) {
+    const response = await fetch(`{% url 'customer:plant_search' %}?q=${encodeURIComponent(query)}`);
+    if (!response.ok) return [];
+    const data = await response.json();
+    return data.results || [];
+  }
+
+  function renderResults(plants) {
+    resultsContainer.innerHTML = '';
+    plants.forEach((plant) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'text-left border border-gray-200 rounded-lg p-3 hover:border-grene-accent hover:bg-grene-light transition flex justify-between items-center';
+      card.innerHTML = `<div><p class="font-semibold text-grene-dark">${plant.name}</p><p class="text-xs text-gray-600">${plant.plant_type}</p></div><span class="text-grene-accent font-semibold">Selecionar</span>`;
+      card.addEventListener('click', () => selectPlant(plant));
+      resultsContainer.appendChild(card);
+    });
+  }
+
+  async function handleSearch(event) {
+    const term = event.target.value.trim();
+    const plants = await fetchPlants(term);
+    renderResults(plants);
+  }
+
+  function selectPlant(plant) {
+    plantField.value = plant.id;
+    selectedName.textContent = plant.name;
+    selectedType.textContent = `Tipo: ${plant.plant_type}`;
+    selected.classList.remove('hidden');
+  }
+
+  function clearSelection() {
+    plantField.value = '';
+    selected.classList.add('hidden');
+    selectedName.textContent = '';
+    selectedType.textContent = '';
+  }
+
+  searchInput.addEventListener('input', handleSearch);
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    resultsContainer.innerHTML = '';
+    clearSelection();
+  });
+  removeBtn.addEventListener('click', clearSelection);
+
+  {% if created_pot %}
+  const tokenMask = document.getElementById('token-mask');
+  const toggleToken = document.getElementById('toggle-token');
+  const copyToken = document.getElementById('copy-token');
+  const tokenContainer = document.getElementById('token-container');
+  let tokenVisible = false;
+
+  function updateMask() {
+    tokenMask.textContent = tokenVisible ? tokenContainer.dataset.token : '••••••••••••••••';
+  }
+
+  toggleToken.addEventListener('click', () => {
+    tokenVisible = !tokenVisible;
+    updateMask();
+  });
+
+  copyToken.addEventListener('click', async () => {
+    const token = tokenContainer.dataset.token;
+    try {
+      await navigator.clipboard.writeText(token);
+      copyToken.textContent = '✔️';
+      setTimeout(() => (copyToken.textContent = '📋'), 1200);
+    } catch (error) {
+      console.warn('Falha ao copiar o token', error);
+    }
+  });
+
+  updateMask();
+  {% endif %}
+</script>
+{% endblock content %}

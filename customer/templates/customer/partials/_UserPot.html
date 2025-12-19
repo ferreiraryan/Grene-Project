@@ -1,0 +1,850 @@
+{% load static %}
+{% load inline_svg %}
+
+{% block content %}
+
+<main class="min-h-[calc(100vh-96px)] bg-[#EBEFE9] font-sans text-slate-800 pb-20">
+  
+  <div class="max-w-5xl mx-auto px-6 pt-8">
+    {% if pot_groups_ids %}
+    <div class="flex flex-wrap justify-center gap-2 mb-4">
+      {% for group in groups %}
+        {% if group.id in pot_groups_ids %}
+          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shadow-sm border border-emerald-200">
+            {{ group.name }}
+          </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="flex justify-center">
+      <details class="group relative w-full max-w-xs">
+        <summary class="list-none cursor-pointer flex items-center justify-center gap-2 text-xs font-bold text-slate-400 hover:text-emerald-600 transition-colors">
+          <span>GERENCIAR GRUPOS</span>
+          <span class="transition group-open:rotate-180">▼</span>
+        </summary>
+        <div class="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-slate-100 p-3 z-20">
+          {% for group in groups %}
+            <a href="{% url 'customer:toggle_pot_in_group' group.id pot.id %}"
+               class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-50 text-sm transition mb-1">
+              <span class="font-medium text-slate-700">{{ group.name }}</span>
+              {% if group.id in pot_groups_ids %}
+                <span class="text-xs font-bold text-emerald-600">✓</span>
+              {% else %}
+                <span class="text-xs font-bold text-slate-300">+</span>
+              {% endif %}
+            </a>
+          {% endfor %}
+          {% if not groups %}
+            <p class="text-xs text-center text-slate-400 py-2">Sem grupos criados.</p>
+          {% endif %}
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <section class="flex flex-col items-center text-center px-6 py-8">
+
+    <div class="w-full max-w-4xl flex flex-col items-center relative mb-6">
+      <div class="space-y-1">
+        <h2 class="text-4xl font-lora font-bold text-emerald-950">{{ pot.name }}</h2>
+        <p class="text-slate-500 font-medium">{{ pot.plant.name }}</p>
+      </div>
+      
+      <a href="{% url 'customer:toggle_favorite' pot.slug %}" 
+         class="absolute right-0 top-2 p-2 rounded-full bg-white shadow-sm border border-amber-100 hover:border-amber-300 hover:scale-110 transition-all"
+         title="Favoritar">
+        {% if request.user.is_authenticated and pot in request.user.customer.pots_favoritos.all %}
+          <span class="text-xl">🌟</span>
+        {% else %}
+          <span class="text-xl grayscale opacity-50">⭐</span>
+        {% endif %}
+      </a>
+    </div>
+
+    <div class="mb-8 scale-110">
+      {% include "customer/partials/_pot_plant_svg.html" %}
+    </div>
+
+    {% if has_sensor_data %}
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl mb-8">
+        
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col gap-3 relative overflow-hidden">
+           <div class="flex justify-between items-end">
+              <div>
+                  <span class="text-2xl">🌡️</span>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Temperatura</p>
+              </div>
+              <span class="text-3xl font-lora font-bold text-slate-700" id="temp-val">{{ latest_sensor_data.temperature|default:"--" }}°C</span>
+           </div>
+           <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="temp-bar" class="h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+           </div>
+           <div class="flex justify-between text-[10px] text-slate-400 font-medium px-1">
+              <span>0°C</span>
+              <span class="text-emerald-600 font-bold">Ideal: {{ pot.plant.ideal_temperature_min }}-{{ pot.plant.ideal_temperature_max }}°C</span>
+              <span>50°C</span>
+           </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col gap-3 relative overflow-hidden">
+           <div class="flex justify-between items-end">
+              <div>
+                  <span class="text-2xl">💧</span>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Umidade do Ar</p>
+              </div>
+              <span class="text-3xl font-lora font-bold text-slate-700" id="hum-val">{{ latest_sensor_data.humidity|default:"--" }}%</span>
+           </div>
+           <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="hum-bar" class="h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+           </div>
+           <div class="flex justify-between text-[10px] text-slate-400 font-medium px-1">
+              <span>0%</span>
+              <span class="text-emerald-600 font-bold">Ideal: {{ pot.plant.ideal_humidity_min }}-{{ pot.plant.ideal_humidity_max }}%</span>
+              <span>100%</span>
+           </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col gap-3 relative overflow-hidden">
+           <div class="flex justify-between items-end">
+              <div>
+                  <span class="text-2xl">🌱</span>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Umidade do Solo</p>
+              </div>
+              <span class="text-3xl font-lora font-bold text-slate-700" id="soil-val">{{ latest_sensor_data.soil_moisture|default:"--" }}%</span>
+           </div>
+           <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="soil-bar" class="h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+           </div>
+           <div class="flex justify-between text-[10px] text-slate-400 font-medium px-1">
+              <span>Seco</span>
+              <span class="text-emerald-600 font-bold">Ideal: {{ pot.plant.ideal_soil_moisture_min }}-{{ pot.plant.ideal_soil_moisture_max }}%</span>
+              <span>Úmido</span>
+           </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col gap-3 relative overflow-hidden">
+           <div class="flex justify-between items-end">
+              <div>
+                  <span class="text-2xl">☀️</span>
+                  <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Luz (Lux)</p>
+              </div>
+              <span class="text-3xl font-lora font-bold text-slate-700" id="light-val">{{ latest_sensor_data.light|default:"--" }}</span>
+           </div>
+           <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+              <div id="light-bar" class="h-full bg-amber-400 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+           </div>
+           <div class="flex justify-between text-[10px] text-slate-400 font-medium px-1">
+              <span>Escuro</span>
+              <span class="text-emerald-600 font-bold">Ideal: {{ pot.plant.ideal_light_min }} lx</span>
+              <span>Claro</span>
+           </div>
+        </div>
+
+      </div>
+
+      <div class="flex gap-4 justify-center mb-8">
+        <a href="{% url 'customer:task_create_for_pot' pot.slug %}" class="bg-emerald-600 hover:bg-emerald-800 text-white px-6 py-3 rounded-2xl text-sm font-bold shadow-lg shadow-emerald-200 transition-all hover:-translate-y-1">
+          + Nova Tarefa
+        </a>
+        <a href="{% url 'customer:pot_history_page' pot.slug %}" class="bg-white border border-slate-200 text-slate-600 px-6 py-3 rounded-2xl text-sm font-bold hover:bg-slate-50 transition-all">
+          📈 Ver Gráficos
+        </a>
+      </div>
+
+      {% if health.overall.score is not None %}
+      <div class="w-full max-w-4xl mt-4 bg-white rounded-[2.5rem] p-8 border border-slate-100 shadow-sm">
+         <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-slate-700">Diagnóstico de Saúde</h3>
+            <span class="text-2xl font-bold text-emerald-600" id="health-score-text">{{ health.overall.score }}/100</span>
+         </div>
+         <div class="w-full bg-slate-100 rounded-full h-4 overflow-hidden">
+            <div id="health-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-1000" style="width: {{ health.overall.score }}%"></div>
+         </div>
+         <p id="health-label" class="text-center text-slate-500 text-sm mt-6 italic">
+           "{{ health.overall.label|default:'Dados sendo analisados...' }}"
+         </p>
+      {% if health.potential.score %}
+      <div class="mt-2 flex flex-wrap items-center gap-2 justify-center">
+        <span class="text-[11px] px-3 py-1 rounded-full bg-grene-highlight text-grene-accent font-semibold">
+          Potencial: {{ health.potential.score }}{% if health.potential.delta %} (+{{ health.potential.delta }}){% endif %}
+        </span>
+      </div>
+      {% endif %}
+      </div>
+
+{% if health.immediate_actions %}
+  <section class="mt-6">
+    <div class="flex-col items-center justify-center">
+      <div>
+        <h3 class="text-sm font-semibold text-grene-accent tracking-wide">Agora</h3>
+        <p class="text-xs text-gray-600">Ações imediatas com base na última leitura do sensor.</p>
+      </div>
+      <span class="text-[11px] px-2 py-1 rounded-full bg-grene-highlight text-grene-accent font-semibold">
+        Tempo real
+      </span>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+      {% for a in health.immediate_actions %}
+        <div class="rounded-2xl border bg-white shadow-sm p-4">
+          <div class="flex items-start gap-3">
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center bg-grene-highlight text-lg">
+              {% if a.type == "watering" %}💧{% elif a.type == "light" %}☀️{% else %}🌿{% endif %}
+            </div>
+
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold text-grene-dark">{{ a.title }}</p>
+
+                {% if a.level == "critical" %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-red-50 text-red-700 font-semibold border border-red-100">Crítico</span>
+                {% elif a.level == "warning" %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 font-semibold border border-yellow-100">Atenção</span>
+                {% else %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-slate-50 text-slate-700 font-semibold border border-slate-100">Info</span>
+                {% endif %}
+              </div>
+
+              <p class="mt-2 text-xs text-gray-600 leading-relaxed">{{ a.message }}</p>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+
+
+
+<section class="mt-6">
+  <div class="flex items-center gap-3 text-center justify-center">
+    <div>
+      <h3 class="text-sm font-semibold text-grene-accent tracking-wide">
+        Ações recomendadas
+      </h3>
+      <p class="text-xs text-gray-600">
+        Sugestões rápidas para aumentar a saúde do vaso.
+      </p>
+    </div>
+
+    <!-- {# opcional: saúde potencial (quando quiser calcular depois) #} -->
+    <!-- {# <span class="text-xs px-3 py-1 rounded-full bg-grene-highlight text-grene-accent font-semibold"> -->
+    <!--   Potencial: 86 -->
+    <!-- </span> #} -->
+  </div>
+
+  {% if health.actions %}
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+      {% for a in health.actions %}
+        <div class="rounded-2xl border bg-white shadow-sm p-4 transition hover:shadow-md">
+          <div class="flex items-start gap-3">
+            {# Ícone por tipo #}
+            <div class="h-10 w-10 rounded-xl flex items-center justify-center bg-grene-highlight text-lg">
+              {% if a.type == "watering" %}💧
+              {% elif a.type == "light" %}☀️
+              {% elif a.type == "routine" %}🔁
+              {% else %}🌿
+              {% endif %}
+            </div>
+
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold text-grene-dark leading-tight">
+                  {{ a.title }}
+                </p>
+
+                <!-- {# Badge de severidade #} -->
+                {% if a.level == "critical" %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-red-50 text-red-700 font-semibold border border-red-100">
+                    Crítico
+                  </span>
+                {% elif a.level == "warning" %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-yellow-50 text-yellow-700 font-semibold border border-yellow-100">
+                    Atenção
+                  </span>
+                {% else %}
+                  <span class="text-[11px] px-2 py-1 rounded-full bg-slate-50 text-slate-700 font-semibold border border-slate-100">
+                    Info
+                  </span>
+                {% endif %}
+              </div>
+
+              <p class="mt-2 text-xs text-gray-600 leading-relaxed">
+                {{ a.message }}
+              </p>
+
+              <div class="mt-3 flex items-center justify-between">
+                <span class="text-[11px] px-2 py-1 rounded-full bg-grene-light text-grene-accent font-semibold">
+                  Impacto: +{{ a.impact }}
+                </span>
+
+                {% if not a.already_created %}
+                  <form method="post" action="{% url 'customer:health_action_create_task' pot.slug %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action_key" value="{{ a.key }}">
+                    <button type="submit"
+                            class="text-xs font-semibold text-grene-accent hover:underline">
+                      Criar tarefa →
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-xs font-semibold text-gray-400 flex items-center gap-1">
+                    ✅ Tarefa criada
+                  </span>
+                {% endif %}
+
+
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="mt-4 rounded-2xl border bg-white p-4 flex items-center gap-3">
+      <div class="h-10 w-10 rounded-xl flex items-center justify-center bg-grene-highlight text-lg">
+        ✅
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-grene-dark">Tudo certo por aqui</p>
+        <p class="text-xs text-gray-600">
+          Nenhuma ação necessária agora. Continue monitorando as leituras.
+        </p>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+      {% endif %}
+
+    {% else %}
+
+      <div class="w-full max-w-xl mt-6 bg-white rounded-[3rem] p-10 shadow-xl shadow-slate-200/50 border border-slate-100 text-center space-y-8">
+        <div class="relative">
+           <div class="w-24 h-24 bg-slate-800 rounded-3xl flex items-center justify-center text-5xl mx-auto shadow-lg shadow-slate-400/50 text-white mb-4">🔌</div>
+           <h2 class="text-2xl font-lora font-bold text-slate-800">Conexão USB</h2>
+           <p class="text-slate-500 mt-2 text-sm max-w-xs mx-auto">Conecte o sensor via cabo USB para configurar.</p>
+        </div>
+        <button onclick="openUsbModal(this)" data-token="{{ pot.api_key }}" data-pot-id="{{ pot.id }}" class="w-full py-4 bg-slate-800 hover:bg-slate-900 text-white text-lg font-bold rounded-2xl transition-all hover:-translate-y-1 shadow-lg">
+            Iniciar Configuração
+        </button>
+      </div>
+
+    {% endif %}
+
+    <div class="mt-12 mb-4 text-sm text-gray-600">
+      <a href="{% url 'customer:index' %}" class="hover:underline text-emerald-600 font-bold uppercase tracking-wider text-xs">← Voltar ao painel</a>
+    </div>
+
+  </section>
+</main>
+
+<div id="usbModal" class="fixed inset-0 z-[60] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+  <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeUsbModal()"></div>
+  <div class="fixed inset-0 z-10 overflow-y-auto pointer-events-none">
+    <div class="flex min-h-full items-center justify-center p-4 text-center pointer-events-auto">
+      <div class="relative w-full max-w-2xl transform overflow-hidden rounded-[2.5rem] bg-white text-left shadow-2xl transition-all">
+        
+        <div class="bg-slate-50 px-8 py-6 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="text-xl font-bold text-slate-800">Credenciais Wi-Fi</h3>
+          <button onclick="closeUsbModal()" class="text-slate-400 hover:text-red-500 text-2xl transition-colors">&times;</button>
+        </div>
+
+        <div class="px-8 py-8 space-y-6">
+          <div class="space-y-4">
+            <div>
+                <label class="text-xs font-bold text-slate-400 uppercase ml-1">Rede Wi-Fi</label>
+                <input type="text" id="usbSSID" class="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 font-medium focus:ring-2 focus:ring-slate-500 outline-none" placeholder="Nome da rede">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-400 uppercase ml-1">Senha</label>
+                <input type="password" id="usbPass" class="w-full bg-slate-50 border-slate-200 rounded-xl px-4 py-3 font-medium focus:ring-2 focus:ring-slate-500 outline-none" placeholder="••••••••">
+            </div>
+          </div>
+          
+          <input type="hidden" id="hiddenToken">
+          <input type="hidden" id="hiddenId">
+          
+          <button id="btnWriteSerial" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-200 transition-all flex justify-center items-center gap-3">
+            <span>🔌 Gravar</span>
+          </button>
+          <p id="usbStatus" class="text-center text-xs text-slate-400 font-medium h-4"></p>
+
+          <hr class="border-slate-100">
+
+          <details class="group bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden">
+            <summary class="flex items-center justify-between px-5 py-3 cursor-pointer hover:bg-slate-100 transition-colors">
+              <span class="font-bold text-slate-600 text-sm">📜 Ver Código do Arduino (C++)</span>
+              <span class="text-slate-400 text-xs transition-transform group-open:rotate-180">▼</span>
+            </summary>
+            
+            <div class="p-4 bg-[#1e1e1e] relative group-code">
+              <button onclick="copyArduinoCode()" class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white text-xs px-3 py-1.5 rounded-lg backdrop-blur-md transition border border-white/10 z-20">
+                📋 Copiar
+              </button>
+
+              <pre class="text-xs font-mono text-gray-300 overflow-x-auto h-64 p-2" id="arduinoCodeBlock">
+#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;ArduinoJson.h&gt;
+#include &lt;DHT.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;BH1750.h&gt;
+#include &lt;Preferences.h&gt; 
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLEUtils.h&gt;
+#include &lt;BLE2902.h&gt;
+
+// --- UUIDs do Bluetooth (DEVEM SER IGUAIS AO DO JAVASCRIPT) ---
+#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+
+// --- CONFIGURAÇÕES HARDWARE ---
+#define DHTPIN 4
+#define DHTTYPE DHT22
+#define SOIL_PIN 34
+
+#define BUTTON_PIN 0
+// --- OBJETOS GLOBAIS ---
+DHT dht(DHTPIN, DHTTYPE);
+BH1750 lightMeter;
+Preferences preferences; // Objeto para salvar dados
+BLECharacteristic *pCharacteristic;
+bool deviceConnected = false;
+
+// --- VARIÁVEIS DE CONFIGURAÇÃO (Vêm da Memória) ---
+String ssid = "";
+String password = "";
+String apiKey = "";
+int potId = 0;
+
+// Endereço do seu servidor
+const char* serverUrl = "http://192.168.100.48:8000/api/receive-data/";
+
+// --- FUNÇÃO: SALVAR CONFIGURAÇÃO (Recebida via BLE ou USB) ---
+void saveConfig(String jsonConfig) {
+  StaticJsonDocument&lt;512&gt; doc;
+  DeserializationError error = deserializeJson(doc, jsonConfig);
+
+  if (error) {
+    Serial.println("❌ Erro ao ler JSON de configuração");
+    return;
+  }
+
+  const char* new_ssid = doc["ssid"];
+  const char* new_pass = doc["pass"];
+  const char* new_key  = doc["api_key"];
+  int new_id           = doc["pot_id"];
+
+  Serial.println("\n💾 Salvando novas credenciais...");
+  
+  preferences.begin("grene_config", false); // Abre namespace "grene_config"
+  preferences.putString("ssid", new_ssid);
+  preferences.putString("pass", new_pass);
+  preferences.putString("apikey", new_key);
+  preferences.putInt("potid", new_id);
+  preferences.end();
+
+  Serial.println("✅ Salvo! Reiniciando ESP32...");
+  delay(1000);
+  ESP.restart();
+}
+
+// --- CALLBACKS DO BLUETOOTH ---
+class MyCallbacks: public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic *pCharacteristic) {
+      // AQUI MUDOU: Agora 'getValue' retorna uma String do Arduino direto
+      String value = pCharacteristic->getValue(); 
+      
+      if (value.length() > 0) {
+        Serial.println("📡 Recebido via Bluetooth:");
+        Serial.println(value);
+        
+        // Como já é uma String, passamos direto para a função!
+        saveConfig(value);
+      }
+    }
+};
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+
+  // 1. Iniciar Sensores
+  dht.begin();
+  Wire.begin(21, 22);
+  if (lightMeter.begin()) {
+    Serial.println("Sensor de Luz OK");
+  } else {
+    Serial.println("Erro sensor de Luz");
+  }
+
+  // 2. Carregar Configurações da Memória
+  preferences.begin("grene_config", true); // Modo leitura
+  ssid = preferences.getString("ssid", "");
+  password = preferences.getString("pass", "");
+  apiKey = preferences.getString("apikey", "");
+  potId = preferences.getInt("potid", 0);
+  preferences.end();
+
+  Serial.println("--- CONFIG ATUAL ---");
+  Serial.println("SSID: " + ssid);
+  Serial.println("API Key: " + apiKey);
+  Serial.println("Pot ID: " + String(potId));
+  Serial.println("--------------------");
+
+  // 3. Iniciar Bluetooth (Sempre ativo para reconfiguração)
+  BLEDevice::init("Grene Sensor"); // Nome que aparece na busca
+  BLEServer *pServer = BLEDevice::createServer();
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  pCharacteristic = pService->createCharacteristic(
+                      CHARACTERISTIC_UUID,
+                      BLECharacteristic::PROPERTY_READ |
+                      BLECharacteristic::PROPERTY_WRITE
+                    );
+  pCharacteristic->setCallbacks(new MyCallbacks());
+  pService->start();
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setScanResponse(true);
+  pAdvertising->setMinPreferred(0x06); 
+  BLEDevice::startAdvertising();
+  Serial.println("📡 Bluetooth Ativo! Aguardando conexão ou USB...");
+
+  // 4. Tentar Conectar Wi-Fi (se tiver config)
+  if (ssid != "") {
+    WiFi.begin(ssid.c_str(), password.c_str());
+    Serial.print("Conectando ao Wi-Fi");
+    int attempts = 0;
+    while (WiFi.status() != WL_CONNECTED && attempts &lt; 20) { // Tenta por 10s
+      delay(500);
+      Serial.print(".");
+      attempts++;
+    }
+    if (WiFi.status() == WL_CONNECTED) {
+      Serial.println("\n✅ Wi-Fi Conectado! IP: " + WiFi.localIP().toString());
+    } else {
+      Serial.println("\n❌ Falha no Wi-Fi. Modo configuração ativo.");
+    }
+  } else {
+    Serial.println("⚠️ Sem Wi-Fi configurado. Use App ou USB.");
+  }
+}
+
+void loop() {
+
+if (digitalRead(BUTTON_PIN) == LOW) {
+    Serial.println("⚠️ Botão pressionado! Segure 3s para resetar...");
+    delay(1000);
+    
+    if (digitalRead(BUTTON_PIN) == LOW) {
+      delay(1000);
+      if (digitalRead(BUTTON_PIN) == LOW) {
+        delay(1000); 
+        // Se segurou por 3 segundos:
+        Serial.println("\n🧨 ZERANDO CONFIGURAÇÕES...");
+        
+        preferences.begin("grene_config", false);
+        preferences.clear(); // Apaga tudo
+        preferences.end();
+        
+        Serial.println("Configurações apagadas! Reiniciando...");
+        
+        // Pisca o LED interno para avisar
+        pinMode(2, OUTPUT);
+        for(int i=0; i&lt;5; i++) { digitalWrite(2, HIGH); delay(100); digitalWrite(2, LOW); delay(100); }
+        
+        ESP.restart();
+      }
+    }
+  }
+
+  
+  // --- 1. VERIFICAÇÃO USB (Serial) ---
+  // Se chegar dados na porta Serial (do site), lê e salva.
+  if (Serial.available() > 0) {
+    String serialData = Serial.readStringUntil('\n');
+    serialData.trim(); // Remove espaços extras
+    if (serialData.startsWith("{") && serialData.endsWith("}")) {
+      Serial.println("🔌 Recebido via USB!");
+      saveConfig(serialData);
+    }
+  }
+
+  // --- 2. ENVIO DE DADOS (Só se tiver Wi-Fi e Config) ---
+  if (WiFi.status() == WL_CONNECTED && apiKey != "") {
+    
+    // Leituras
+    float airTemp = dht.readTemperature();
+    float airHum = dht.readHumidity();
+    float lux = lightMeter.readLightLevel();
+    
+    int rawSoil = analogRead(SOIL_PIN);
+    int seco = 3500, molhado = 1200; // Ajuste sua calibração aqui
+    float soilMoist = map(rawSoil, seco, molhado, 0, 100);
+    soilMoist = constrain(soilMoist, 0, 100);
+
+    // Verifica erro sensor
+    if (isnan(airTemp) || isnan(airHum)) {
+      Serial.println("Erro DHT");
+    } else {
+      // JSON Payload
+      StaticJsonDocument&lt;256&gt; doc;
+      
+      JsonObject readings = doc.createNestedObject("readings");
+      readings["temperature"] = airTemp;
+      readings["humidity"] = airHum;
+      readings["soil_moisture"] = soilMoist;
+      readings["light"] = lux;
+
+      String payload;
+      serializeJson(doc, payload);
+
+      // Envio HTTP
+      HTTPClient http;
+      http.begin(serverUrl);
+      http.addHeader("Content-Type", "application/json");
+      http.addHeader("X-API-Key", apiKey.c_str()); // Usa a chave salva
+
+      int code = http.POST(payload);
+      if (code > 0) {
+        Serial.printf("Envio OK: %d\n", code);
+      } else {
+        Serial.printf("Erro HTTP: %s\n", http.errorToString(code).c_str());
+      }
+      http.end();
+    }
+  }
+
+  delay(10000); // Envia a cada 10s
+}</pre>
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- FUNÇÃO PARA COPIAR CÓDIGO ARDUINO ---
+  function copyArduinoCode() {
+    const codeBlock = document.getElementById("arduinoCodeBlock");
+    const tempTextArea = document.createElement("textarea");
+    
+    // Pega o texto e decodifica as entidades HTML (&lt; vira <)
+    tempTextArea.value = codeBlock.textContent; 
+    
+    document.body.appendChild(tempTextArea);
+    tempTextArea.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempTextArea);
+    
+    // Feedback visual
+    const btn = document.querySelector("button[onclick='copyArduinoCode()']");
+    const originalText = btn.innerText;
+    btn.innerText = "✅ Copiado!";
+    btn.classList.add("bg-emerald-500", "text-white");
+    setTimeout(() => {
+      btn.innerText = originalText;
+      btn.classList.remove("bg-emerald-500", "text-white");
+    }, 2000);
+  }
+
+  // --- FUNÇÕES DE INTERFACE DO MODAL USB ---
+  function openUsbModal(btn) {
+    if (!("serial" in navigator)) { alert("Navegador sem suporte USB Serial."); return; }
+    document.getElementById('hiddenToken').value = btn.getAttribute('data-token');
+    document.getElementById('hiddenId').value = btn.getAttribute('data-pot-id');
+    document.getElementById('usbModal').classList.remove('hidden');
+  }
+  function closeUsbModal() { document.getElementById('usbModal').classList.add('hidden'); document.getElementById('usbStatus').innerText = ""; }
+  
+  // --- LÓGICA WEB SERIAL API ---
+  document.getElementById('btnWriteSerial').addEventListener('click', async () => {
+    const ssid = document.getElementById('usbSSID').value;
+    const pass = document.getElementById('usbPass').value;
+    const token = document.getElementById('hiddenToken').value;
+    const potId = document.getElementById('hiddenId').value;
+    const statusLabel = document.getElementById('usbStatus');
+
+    if (!ssid || !pass) { statusLabel.innerText = "⚠️ Preencha Wi-Fi e Senha."; return; }
+
+    try {
+      statusLabel.innerText = "Selecione a porta...";
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 115200 });
+      statusLabel.innerText = "Gravando...";
+      
+      const configPayload = JSON.stringify({ ssid, pass, api_key: token, pot_id: parseInt(potId) });
+      const textEncoder = new TextEncoderStream();
+      const writableStreamClosed = textEncoder.readable.pipeTo(port.writable);
+      const writer = textEncoder.writable.getWriter();
+      await writer.write(configPayload + "\n");
+      
+      writer.releaseLock();
+      await writableStreamClosed;
+      await port.close();
+      
+      statusLabel.innerText = "✅ Sucesso! Reiniciando...";
+      setTimeout(() => { closeUsbModal(); alert("Configurado! O sensor irá reiniciar."); window.location.reload(); }, 2000);
+    } catch (error) { console.error(error); statusLabel.innerText = "Erro: " + error.message; }
+  });
+
+  // --- LÓGICA DO DASHBOARD (COM SCORE DINÂMICO) ---
+  {% if has_sensor_data %}
+  document.addEventListener("DOMContentLoaded", () => {
+    const API_URL = `/customer/{{ pot.slug }}/latest-data/`;
+    const plant = document.querySelector("svg[id^='plant-svg'], #plant-svg");
+
+    // Variáveis ideais (Parse Seguro)
+    const idealTempMin = parseFloat("{{ pot.plant.ideal_temperature_min|floatformat:'2'|cut:',' }}") || 0;
+    const idealTempMax = parseFloat("{{ pot.plant.ideal_temperature_max|floatformat:'2'|cut:',' }}") || 35;
+    const idealHumAirMin = parseFloat("{{ pot.plant.ideal_humidity_min|floatformat:'2'|cut:',' }}") || 0;
+    const idealHumAirMax = parseFloat("{{ pot.plant.ideal_humidity_max|floatformat:'2'|cut:',' }}") || 100;
+    const idealHumSoilMin = parseFloat("{{ pot.plant.ideal_soil_moisture_min|floatformat:'2'|cut:',' }}") || 0;
+    const idealHumSoilMax = parseFloat("{{ pot.plant.ideal_soil_moisture_max|floatformat:'2'|cut:',' }}") || 100;
+    const idealLightMin = parseFloat("{{ pot.plant.ideal_light_min|cut:',' }}") || 0;
+    const idealLightMax = parseFloat("{{ pot.plant.ideal_light_max|cut:',' }}") || 5000;
+
+    async function updateData() {
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // 1. Atualiza Textos
+        if (data.temperature != null) document.getElementById("temp-val").textContent = `${data.temperature.toFixed(1)}°C`;
+        if (data.humidity != null) document.getElementById("hum-val").textContent = `${data.humidity.toFixed(0)}%`;
+        if (data.soil_moisture != null) document.getElementById("soil-val").textContent = `${data.soil_moisture.toFixed(0)}%`;
+        if (data.light != null) document.getElementById("light-val").textContent = data.light.toFixed(0);
+
+        // 2. Atualiza Barras
+        updateBars(data);
+        
+        // 3. Atualiza Planta SVG
+        updatePlantState(data);
+
+        // 4. Atualiza Score Dinâmico
+        updateHealthUI(data);
+
+      } catch (err) { console.warn(err); }
+    }
+
+    // --- Função de Score Dinâmico (Penaliza distâncias) ---
+    function getDynamicScore(val, min, max) {
+        if (val == null) return 0;
+        if (val >= min && val <= max) return 100;
+
+        const range = max - min || 10; 
+        const tolerance = range * 0.8; // Tolerância maior para não cair pra zero muito rápido
+        
+        let diff = (val < min) ? min - val : val - max;
+        let penalty = (diff / tolerance) * 100; 
+        
+        return Math.max(0, Math.round(100 - penalty));
+    }
+
+    function updateHealthUI(data) {
+        const elScore = document.getElementById("health-score-text");
+        const elBar = document.getElementById("health-bar");
+        const elLabel = document.getElementById("health-label");
+
+        if (!elScore || !elBar) return;
+
+        const sTemp = getDynamicScore(data.temperature, idealTempMin, idealTempMax);
+        const sHum  = getDynamicScore(data.humidity, idealHumAirMin, idealHumAirMax);
+        const sSoil = getDynamicScore(data.soil_moisture, idealHumSoilMin, idealHumSoilMax);
+        
+        // Luz só penaliza se estiver MUITO escuro (abaixo de 50% do ideal)
+        let sLight = 100;
+        if (data.light < idealLightMin * 0.5) {
+             sLight = (data.light / idealLightMin) * 100;
+        }
+
+        const totalScore = Math.round((sTemp * 0.3) + (sSoil * 0.3) + (sHum * 0.2) + (sLight * 0.2));
+
+        elScore.textContent = `${totalScore}/100`;
+        elBar.style.width = `${totalScore}%`;
+
+        elBar.className = `h-full transition-all duration-1000 rounded-full ${
+            totalScore >= 80 ? 'bg-gradient-to-r from-emerald-400 to-teal-500' : 
+            totalScore >= 50 ? 'bg-gradient-to-r from-yellow-400 to-amber-500' : 
+            'bg-gradient-to-r from-red-500 to-red-700'
+        }`;
+
+        if (elLabel) {
+            if (totalScore >= 90) elLabel.textContent = '"Ambiente perfeito! 🌿"';
+            else if (totalScore >= 70) elLabel.textContent = '"Tudo estável."';
+            else if (totalScore >= 50) elLabel.textContent = '"Atenção moderada necessária."';
+            else elLabel.textContent = '"Alerta! Verifique as condições."';
+        }
+    }
+
+    function updateBars(data) {
+        const setBar = (elementId, value, min, max, scaleMax) => {
+            const el = document.getElementById(elementId);
+            if(!el || value == null) return;
+
+            let width = (value / scaleMax) * 100;
+            if(width > 100) width = 100;
+            el.style.width = `${width}%`;
+
+            el.className = 'h-full rounded-full transition-all duration-1000 ease-out'; // Reseta classes
+            
+            if (value >= min && value <= max) {
+                el.classList.add('bg-emerald-500');
+            } else if (value < min) {
+                el.classList.add('bg-blue-400');
+            } else {
+                el.classList.add('bg-red-400');
+            }
+        };
+
+        setBar("temp-bar", data.temperature, idealTempMin, idealTempMax, 50);
+        setBar("hum-bar", data.humidity, idealHumAirMin, idealHumAirMax, 100);
+        setBar("soil-bar", data.soil_moisture, idealHumSoilMin, idealHumSoilMax, 100);
+
+        const lightBar = document.getElementById("light-bar");
+        if(lightBar && data.light != null) {
+            const visualMax = Math.max(2000, idealLightMax * 1.2);
+            let w = (data.light / visualMax) * 100; 
+            if(w > 100) w = 100;
+            lightBar.style.width = `${w}%`;
+            
+            lightBar.className = 'h-full rounded-full transition-all duration-1000 ease-out';
+            
+            if (data.light < idealLightMin) lightBar.classList.add('bg-blue-400');
+            else if (data.light > idealLightMax) lightBar.classList.add('bg-amber-400');
+            else lightBar.classList.add('bg-emerald-500');
+        }
+    }
+
+    function updatePlantState(data) {
+      if (!plant) return;
+      const states = [];
+      if (data.temperature < idealTempMin || data.temperature > idealTempMax) states.push({ s: "heat_stress", w: 5 });
+      if (data.soil_moisture < idealHumSoilMin || data.soil_moisture > idealHumSoilMax) states.push({ s: "soil_issue", w: 4 });
+      
+      let newState = "healthy";
+      if (states.length > 0) newState = states.sort((a, b) => b.w - a.w)[0].s;
+
+      plant.classList.remove("healthy", "heat_stress", "soil_issue", "air_dry", "light_stress", "ph_unbalanced");
+      plant.classList.add(newState);
+    }
+
+    setInterval(updateData, 5000);
+    updateData();
+  });
+  {% endif %}
+</script>
+
+{% endblock content %}

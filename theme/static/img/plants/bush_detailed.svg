@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="1122.52"
+   height="793.70099"
+   viewBox="0 0 297.00001 210"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="planta.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#999999"
+     borderopacity="1"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="false"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     showborder="true"
+     labelstyle="default"
+     inkscape:antialias-rendering="true"
+     inkscape:zoom="0.75343253"
+     inkscape:cx="327.16931"
+     inkscape:cy="224.97038"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect6"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,28.130867,0,1 @ F,0,0,1,0,15.664312,0,1 @ F,0,0,1,0,29.359964,0,1 @ F,0,0,1,0,0,0,1"
+       radius="37.303928"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="folha-topo"
+       inkscape:label="Folhas">
+      <path
+         style="fill:#55d400;fill-opacity:1;stroke-width:0.264583"
+         d="m 175.58327,50.346762 c -1.17975,17.750401 -17.64331,7.617558 -24.71451,12.856072 -6.18698,4.583459 -3.04399,0.836496 -3.04399,0.836496 5.10832,-4.50166 8.74971,-11.852591 13.08588,-12.214897 9.31531,-0.778334 11.33301,4.188435 14.67262,-1.477671 z"
+         id="path7-3-1-2"
+         sodipodi:nodetypes="cscsc"
+         inkscape:label="folha11"
+         inkscape:transform-center-x="-14.15396"
+         inkscape:transform-center-y="-8.3185555" />
+      <path
+         style="fill:#217821;fill-opacity:1;stroke-width:0.264583"
+         d="m 116.63284,78.751396 c 0.47886,3.62081 2.34339,4.291667 6.23147,4.412603 0.80751,0.02512 2.7099,-0.252228 4.59622,0.269195 2.66511,0.736699 5.45651,2.150088 6.45232,2.443176 l -0.15597,1.523004 c -3.53664,-2.193567 -5.70482,-0.644759 -10.22176,-0.748322 -7.42903,-0.130426 -8.13608,-4.54946 -6.90863,-7.909292 z"
+         id="path7-9"
+         sodipodi:nodetypes="cssccccc"
+         inkscape:label="folha10"
+         inkscape:transform-center-x="7.5893712"
+         inkscape:transform-center-y="-4.2595968" />
+      <path
+         style="fill:#00aa44;fill-opacity:1;stroke-width:0.264583"
+         d="m 106.63378,107.24335 c 0.97486,-10.626163 5.30249,-13.265676 10.22613,-15.714242 6.95796,-3.460255 14.70846,-3.248571 16.60544,-5.367609 l 1.16308,3.074831 c -5.81983,-0.13374 -6.80128,7.430177 -11.79405,10.473832 -10.79753,3.666048 -12.56324,7.274478 -14.18143,14.907808 z"
+         id="path7-5"
+         sodipodi:nodetypes="csccccc"
+         inkscape:label="folha9"
+         inkscape:transform-center-x="12.66407"
+         inkscape:transform-center-y="12.539912" />
+      <path
+         style="fill:#55d400;fill-opacity:1;stroke-width:0.264583"
+         d="M 92.190579,100.47989 C 106.76857,85.303139 110.24796,85.704617 116.43228,85.11367 c 8.7395,-0.835111 16.87938,2.148684 19.69664,0.720066 l 0.20263,3.831745 c -6.19071,-2.394621 -9.25695,2.679821 -16.25071,6.671386 -15.1742,7.207103 -16.14467,3.734303 -27.89033,4.143033 z"
+         id="path7"
+         sodipodi:nodetypes="csccccc"
+         inkscape:label="folha8"
+         inkscape:transform-center-x="18.623632"
+         inkscape:transform-center-y="4.7179867" />
+      <path
+         style="fill:#008033;fill-opacity:1;stroke-width:0.264583"
+         d="m 97.037055,41.596787 c 19.514905,-3.660068 20.232655,15.739859 27.273755,20.956114 6.16064,4.563979 0.69075,3.338013 0.69075,3.338013 -5.81476,-3.545443 -11.0659,-4.798522 -13.9439,-8.000967 -7.74263,-8.615479 -7.57111,-15.734013 -14.028415,-16.300919 z"
+         id="path7-3-1-3"
+         sodipodi:nodetypes="cscscc"
+         inkscape:label="folha7"
+         inkscape:transform-center-x="13.409015"
+         inkscape:transform-center-y="-11.174179" />
+      <path
+         style="fill:#55d400;fill-opacity:1;stroke-width:0.264583"
+         d="m 87.870089,59.255049 c 14.906351,-13.115958 25.434181,3.194686 34.151941,4.081811 7.62765,0.776189 2.2991,2.51667 2.2991,2.51667 -6.80997,-0.07729 -11.96431,1.528127 -16.07444,0.245396 C 97.189287,62.648019 93.700101,56.440884 87.859411,59.252369 Z"
+         id="path7-3-1-3-4"
+         sodipodi:nodetypes="cscscc"
+         inkscape:label="folha6"
+         inkscape:transform-center-x="18.375317"
+         inkscape:transform-center-y="-4.2213565" />
+      <path
+         style="fill:#00aa44;fill-opacity:1;stroke-width:0.264583"
+         d="m 184.29088,92.455636 c -12.43339,3.785194 -21.43885,-1.447901 -25.28613,-6.243037 -2.86694,-3.57328 -7.58433,-5.803303 -7.85149,-5.019258 l 0.15,-1.116536 14.50024,3.3878 c 12.67129,4.030786 9.21168,7.694421 18.48738,8.991031 z"
+         id="path7-3-2"
+         sodipodi:nodetypes="cscccc"
+         inkscape:transform-center-x="-15.780922"
+         inkscape:transform-center-y="6.1484694"
+         inkscape:label="folha5" />
+      <path
+         style="fill:#55d400;fill-opacity:1;stroke-width:0.264583"
+         d="m 188.69827,74.688625 c -9.50269,11.038654 -19.86411,10.525424 -26.05084,7.470765 -4.61026,-2.276293 -10.21045,-2.06394 -10.03231,-1.064679 l -0.64261,-1.189739 13.21502,-5.127983 2.06657,-0.44229 c 13.41786,-1.763969 12.11843,4.120569 21.44965,0.353925 z"
+         id="path7-3-6"
+         sodipodi:nodetypes="cscccccc"
+         inkscape:label="folha4"
+         inkscape:transform-center-x="-18.251159"
+         inkscape:transform-center-y="-1.7382056" />
+      <path
+         style="fill:#008033;fill-opacity:1;stroke-width:0.264583"
+         d="m 183.40714,54.596641 c -5.73126,19.821701 -25.24977,7.833022 -33.40272,11.044876 -6.56914,2.587916 -3.15129,-0.187495 -3.15129,-0.187495 5.79288,-2.913988 11.98213,-7.199026 16.2569,-7.713689 11.50034,-1.384592 17.17041,2.968329 20.29711,-3.143692 z"
+         id="path7-3-1"
+         sodipodi:nodetypes="cscsc"
+         inkscape:label="folha3"
+         inkscape:transform-center-x="-17.64812"
+         inkscape:transform-center-y="-5.2257453" />
+      <path
+         style="fill:#55d400;fill-opacity:1;stroke-width:0.264583"
+         d="m 188.06331,88.408453 c -13.26738,6.0108 -23.529,3.48188 -27.8542,-1.893914 -3.22308,-4.005973 -8.39199,-6.171543 -8.65118,-5.190174 l 0.1206,-1.371209 16.0038,1.404049 c 13.81192,3.440817 10.33128,6.538394 20.38098,7.051248 z"
+         id="path7-3"
+         sodipodi:nodetypes="cscccc"
+         inkscape:label="folha2"
+         inkscape:transform-center-x="-18.002844"
+         inkscape:transform-center-y="5.462932" />
+      <a
+         id="a7"
+         inkscape:transform-center-x="-1.7382056"
+         inkscape:transform-center-y="-14.898905">
+        <path
+           style="fill:#008033;fill-opacity:1;stroke-width:0.264583"
+           d="m 130.65209,32.274648 c 5.84371,17.1546 -4.30717,22.737722 -3.69106,30.79107 0.53909,7.04631 -1.66672,2.575158 -1.66672,2.575158 -0.97467,-6.169233 -2.61119,-10.41655 -2.64349,-14.477452 -0.0853,-10.728831 -0.26924,-6.714346 8.00179,-18.898955 z"
+           id="path7-3-1-3-0"
+           sodipodi:nodetypes="cscscc"
+           inkscape:label="folha1" />
+      </a>
+    </g>
+    <path
+       id="log"
+       d="m 151.47395,-128.65713 1.81874,-13.54396 c 0.29756,-2.21582 9.39788,-3.69457 9.4435,-0.0807 0.0473,3.74713 -4.8615,19.43086 -6.53409,29.16547 -2.09576,12.19755 -6.21763,10.36927 -9.46953,22.854371 -0.0939,0.360447 -0.47082,3.654456 0.3445,4.946393 1.61407,2.557612 5.09192,3.792611 5.02457,4.559469 -0.0811,0.923552 0.002,-0.09631 -0.0562,0.798193 -0.003,0.04895 -0.0406,0.07408 -0.10701,0.07895 -0.8206,0.06006 -5.8572,-2.503666 -6.1003,-2.382125 -6.42346,3.211555 -0.4341,13.50071 2.41251,16.149306 0.80105,0.745327 -0.51302,0.890122 -1.40089,0.849152 -2.43952,-0.112569 -5.84382,-11.547551 -9.84102,-12.427431 -3.57909,-0.787845 -8.13449,8.992119 -9.96629,13.211496 -0.29142,0.67126 -2.22617,1.198715 -2.64862,-0.666247 l 9.48492,-19.731432 -0.51737,-0.845694 0.61467,-3.430949 1.74983,-1.03626 2.4412,-5.459713 c 1.52981,-3.4214 1.09267,-4.893999 5.05881,-9.351499 6.60818,-8.96325 6.74829,-12.48817 8.24807,-23.6568 z"
+       style="fill:#484537;fill-opacity:1;stroke-width:0.264583"
+       sodipodi:nodetypes="sssssssssssssscccccsss"
+       inkscape:label="tronco"
+       transform="scale(1,-1)" />
+  </g>
+  <style
+     id="style1">
+   <style>
+
+    #layer1 {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: ventoTroncoCombo 1.5s ease-in-out infinite alternate;
+    }
+
+   
+    #folha-topo path {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      /* Animação padrão (para a esquerda) */
+      animation: ventoSuave 2s ease-in-out infinite alternate;
+    }
+
+  
+    #l11 {
+      animation-name: ventoInvertido; /* Usa a outra animação */
+      animation-duration: 2.5s;       /* Mais frenética */
+    }
+
+ 
+    #l10, #l09 {
+      animation-name: ventoInvertido;
+      animation-duration: 2.3s;
+      animation-delay: 0.5s; /* Começa depois das outras */
+    }
+ 
+    #l05 {
+      animation-delay: 1s;
+    }
+
+
+    @keyframes ventoTroncoCombo {
+      from { transform: skewX(-1.5deg) rotate(-2deg); }
+      to { transform: skewX(1.5deg) rotate(2deg); }
+    }
+
+    /* Movimento Padrão das Folhas (Esquerda -> Direita) */
+    @keyframes ventoSuave {
+      from { transform: rotate(-1.5deg); }
+      to { transform: rotate(2deg); }
+    }
+    
+    /* Movimento INVERTIDO das Folhas (Direita -> Esquerda) */
+    @keyframes ventoInvertido {
+      from { transform: rotate(4deg); } /* Começa do outro lado */
+      to { transform: rotate(-4deg); }
+    }
+  </style>
+
+    
+  </style>
+</svg>
